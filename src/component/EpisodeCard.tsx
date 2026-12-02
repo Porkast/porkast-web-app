@@ -4,6 +4,7 @@ import AddListenLaterButton from './AddListenLaterButton';
 import AddToPlaylistButton from './AddToPlaylistButton';
 import { AvatarImage } from './PorkastImage';
 import { parseHtmlStrinText } from '../libs/Common';
+import { Link } from 'react-router-dom';
 import { buildPodcastEpisodePath } from '../libs/episodeUrl';
 
 type ExcludeFunction = (channelTitle: string, feedId: string) => void;
@@ -64,18 +65,18 @@ export default function EpisodeCard(props: EpisodeCardProps) {
     return (
         <div className="bg-base-100 shadow-xl rounded-box mb-12 pt-9 overflow-hidden">
             <div className="ml-6 mr-6">
-                <a href={podcastEpisodeLink} className="md:text-2xl text-xl font-medium mt-9 block break-words">
+                <Link to={podcastEpisodeLink} className="md:text-2xl text-xl font-medium mt-9 block break-words">
                     {parse(displayTitle)}
-                </a>
+                </Link>
                 <div className="w-full flex justify-start mt-4 min-w-0">
-                    <a href={podcastChannelLink} className="shrink-0">
+                    <Link to={podcastChannelLink} className="shrink-0">
                         <AvatarImage className="w-24 h-24" imageUrl={data.image} fallbackUrls={data.fallbackImages} alt={displayTitle} />
-                    </a>
+                    </Link>
                     <div className="ml-3 min-w-0 flex-1">
                         <div className="md:flex md:justify-start items-center gap-2 flex-wrap">
-                            <a href={podcastChannelLink} className="text-base font-medium mr-2 break-words">
+                            <Link to={podcastChannelLink} className="text-base font-medium mr-2 break-words">
                                 {parse(displayChannelName)}
-                            </a>
+                            </Link>
                             {props.data.showExcludeBtn ? (
                                 <button
                                     className="btn btn-xs btn-neutral items-center rounded-lg mt-0 shrink-0"
@@ -134,11 +135,11 @@ export default function EpisodeCard(props: EpisodeCardProps) {
                         </div>
                     </div>
                 </div>
-                <a href={podcastEpisodeLink} className="block">
+                <Link to={podcastEpisodeLink} className="block">
                     <div className="max-h-24 text-sm flex overflow-clip mt-6 break-words">
                         <p className="break-words min-w-0">{parse(displayDescription)}</p>
                     </div>
-                </a>
+                </Link>
                 <div className="text-gray-500 mt-4">{data.pubDate}</div>
                 <div className="md:flex md:justify-start items-center mt-3 pb-6 flex-wrap gap-y-3">
                     <div className="flex justify-start items-center">

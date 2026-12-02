@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AppProvider, useAppContext } from '../component/AppContext'
+import { useAppContext } from '../component/AppContext'
 import Footer from '../component/Footer'
 import Header from '../component/Header'
 import { MsgAlertType } from '../component/MsgAlert'
@@ -364,11 +364,11 @@ function PricingContent() {
 
 export default function PricingPage() {
     return (
-        <AppProvider>
+        <>
             <Header title="Pricing">
                 <PricingContent />
             </Header>
             <Footer />
-        </AppProvider>
+        </>
     )
 }

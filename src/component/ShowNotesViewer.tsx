@@ -20,10 +20,8 @@ export default function ShowNotesViewer(props: ShowNotesViewerProps) {
     }
 
     function formatItemShownotes(shownots: string): string {
-        let matches: RegExpMatchArray[] | null;
-
-        matches = Array.from(shownots.matchAll(/((\d\d):([0-5][0-9]):([0-5]\d))|([0-5][0-9]):([0-5]\d)/g));
-        if (matches === null) {
+        const matches = Array.from(shownots.matchAll(/((\d\d):([0-5][0-9]):([0-5]\d))|([0-5][0-9]):([0-5]\d)/g));
+        if (matches.length === 0) {
             return shownots;
         }
 

@@ -14,7 +14,7 @@ const AddExcludeFeedIdDialog = forwardRef<AddExcludeFeedIdDialogRef>((_props, re
         if (urlParams.has('excludeFeedId')) {
             const excludeFeedId = urlParams.get('excludeFeedId');
             if (excludeFeedId) {
-                var newExcludeId = excludeFeedId + ',' + feedId;
+                const newExcludeId = excludeFeedId + ',' + feedId;
                 urlParams.set('excludeFeedId', newExcludeId);
             } else {
                 urlParams.set('excludeFeedId', feedId);

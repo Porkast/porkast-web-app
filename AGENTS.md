@@ -33,6 +33,14 @@ Key backend capabilities:
 - **react-xml-viewer** - RSS XML source viewer
 - **react-helmet** - Document head management
 
+### Global Audio Player & Playback Queue
+
+- The player is a single Shikwasa instance rendered once by the root `<AppProvider>` (`src/App.tsx` → `src/component/AppContext.tsx` → `src/component/AudioPlayer.tsx`). It sits next to `<Routes>`, so SPA navigation never unmounts it.
+- Pages must **not** wrap their content in `<AppProvider>`: the provider owns queue/player state and a nested copy would fight the root one. Use `useAppContext()` directly.
+- Start playback through `playEpisode(item, options)` / `updateAudio(params)`; the queue (next/previous, auto-advance, source list sync) lives in `AppContext` and is rendered by `PlaybackQueueView`.
+- Internal navigation must use `Link` / `useNavigate`. A plain `<a href="/...">` performs a full document navigation, which tears down the player and stops playback.
+- Episode positions are persisted in `localStorage` via `src/libs/playbackPosition.ts` (keyed by audio URL) and resumed on the next play, even after a reload.
+
 ## Project Structure
 
 ```

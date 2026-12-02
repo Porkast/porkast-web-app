@@ -1,6 +1,5 @@
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { AppProvider } from '../../component/AppContext'
 import Footer from '../../component/Footer'
 import Header from '../../component/Header'
 import { AvatarImage } from '../../component/PorkastImage'
@@ -73,67 +72,65 @@ export default function SubscriptionPage() {
     const nextPage = page < totalPageCalc ? page + 1 : page
 
     return (
-        <AppProvider>
-            <div>
-                <Header title="Subscription">
-                    <div className='w-full flex justify-center mb-9 min-h-screen'>
-                        <div className='w-full max-w-2xl pl-6 pr-6 mb-9'>
-                            <div className="w-full mb-10">
-                                <div className="flex justify-center mt-4">
-                                    <div className="w-full">
-                                        <div className="flex justify-center">
-                                            <AvatarImage className="w-28" displayName={nickname} />
-                                        </div>
-                                        <div className="flex justify-center mt-4">
-                                            <div className="md:text-2xl text-xl font-bold">{nickname}{`'s Subscription`}</div>
-                                        </div>
-                                        <div className="flex justify-center mt-4">
-                                            <div className="mt-4 text-sm text-gray-500">{nickname}@Porkast</div>
-                                        </div>
+        <div>
+            <Header title="Subscription">
+                <div className='w-full flex justify-center mb-9 min-h-screen'>
+                    <div className='w-full max-w-2xl pl-6 pr-6 mb-9'>
+                        <div className="w-full mb-10">
+                            <div className="flex justify-center mt-4">
+                                <div className="w-full">
+                                    <div className="flex justify-center">
+                                        <AvatarImage className="w-28" displayName={nickname} />
+                                    </div>
+                                    <div className="flex justify-center mt-4">
+                                        <div className="md:text-2xl text-xl font-bold">{nickname}{`'s Subscription`}</div>
+                                    </div>
+                                    <div className="flex justify-center mt-4">
+                                        <div className="mt-4 text-sm text-gray-500">{nickname}@Porkast</div>
                                     </div>
                                 </div>
                             </div>
-                            <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
-                            {
-                                subscriptionList?.map((item, index) => {
-                                    return (
-                                        <SubscriptionKeywordCard
-                                            key={item.Id || item.Keyword || index}
-                                            item={item}
-                                            userId={userId!}
-                                        />
-                                    )
-                                })
-                            }
-                            <div className="w-full flex justify-center pt-6 pb-9">
-                                <div className="join">
-                                    {
-                                        page > 1 ? (
-                                            <Link className="join-item btn btn-neutral" to={`/subscription/${userId}/?page=${prevPage}`} onClick={() => smoothScrollToTop()}>«</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">«</button>
-                                        )
-                                    }
-                                    <button className="join-item btn btn-neutral">Page {page}</button>
-                                    {
-                                        page < totalPageCalc ? (
-                                            <Link className="join-item btn btn-neutral" to={`/subscription/${userId}/?page=${nextPage}`} onClick={() => smoothScrollToTop()}>»</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">»</button>
-                                        )
-                                    }
-                                </div>
-                            </div>
-                            <SubscriptionFeedList
-                                userId={userId!}
-                                initialItems={initialFeedItems}
-                                initialTotalCount={feedTotalCount}
-                            />
                         </div>
+                        <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
+                        {
+                            subscriptionList?.map((item, index) => {
+                                return (
+                                    <SubscriptionKeywordCard
+                                        key={item.Id || item.Keyword || index}
+                                        item={item}
+                                        userId={userId!}
+                                    />
+                                )
+                            })
+                        }
+                        <div className="w-full flex justify-center pt-6 pb-9">
+                            <div className="join">
+                                {
+                                    page > 1 ? (
+                                        <Link className="join-item btn btn-neutral" to={`/subscription/${userId}/?page=${prevPage}`} onClick={() => smoothScrollToTop()}>«</Link>
+                                    ) : (
+                                        <button className="join-item btn btn-neutral btn-disabled">«</button>
+                                    )
+                                }
+                                <button className="join-item btn btn-neutral">Page {page}</button>
+                                {
+                                    page < totalPageCalc ? (
+                                        <Link className="join-item btn btn-neutral" to={`/subscription/${userId}/?page=${nextPage}`} onClick={() => smoothScrollToTop()}>»</Link>
+                                    ) : (
+                                        <button className="join-item btn btn-neutral btn-disabled">»</button>
+                                    )
+                                }
+                            </div>
+                        </div>
+                        <SubscriptionFeedList
+                            userId={userId!}
+                            initialItems={initialFeedItems}
+                            initialTotalCount={feedTotalCount}
+                        />
                     </div>
-                </Header>
-                <Footer />
-            </div>
-        </AppProvider>
+                </div>
+            </Header>
+            <Footer />
+        </div>
     )
 }
