@@ -2,6 +2,14 @@ import 'shikwasa/dist/style.css';
 import { Player } from 'shikwasa';
 import { Ref, forwardRef, useEffect, useRef, useState } from 'react';
 import type { PlaybackQueueItem } from '../types/audio_player';
+import {
+    clearPlaybackPosition,
+    getResumeTime,
+    savePlaybackPosition,
+} from '../libs/playbackPosition';
+
+/** Minimum delay between two automatic position saves (ms). */
+const POSITION_SAVE_INTERVAL = 5000;
 
 export type AudioPlayerProps = {
     data?: AudioPlayerParams;
@@ -149,6 +157,33 @@ const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Re
 
         playerInstanceRef.current = player;
 
+        // Audio URL currently loaded in the player; kept in sync through the
+        // Shikwasa `audioupdate` event so positions are saved per episode.
+        let currentSrc = src;
+        // Position that must be applied once the media metadata is available.
+        let pendingSeek = 0;
+        let lastSavedAt = 0;
+
+        const applyPendingSeek = () => {
+            if (!pendingSeek) return;
+            const target = pendingSeek;
+            pendingSeek = 0;
+            try {
+                player.seek(target);
+            } catch {
+                // Some live streams report no duration and cannot be seeked.
+            }
+        };
+
+        const persistPosition = (force = false) => {
+            if (!currentSrc) return;
+            const now = Date.now();
+            if (!force && now - lastSavedAt < POSITION_SAVE_INTERVAL) return;
+            lastSavedAt = now;
+            const seconds = typeof player.currentTime === 'number' ? player.currentTime : 0;
+            savePlaybackPosition(currentSrc, seconds);
+        };
+
         const bindMediaSessionHandlers = () => {
             if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
                 try {
@@ -164,6 +199,23 @@ const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Re
             }
         };
 
+        player.on('audioupdate', (audio: { src?: string } | undefined) => {
+            const nextSrc = typeof audio?.src === 'string' ? audio.src : '';
+            if (!nextSrc) return;
+            currentSrc = nextSrc;
+            // Resume this episode where the listener stopped last time.
+            pendingSeek = getResumeTime(nextSrc);
+        });
+
+        // Shikwasa ignores seek() while the duration is unknown, so the pending
+        // position is applied as soon as the metadata is available.
+        player.on('loadedmetadata', applyPendingSeek);
+        player.on('canplay', applyPendingSeek);
+
+        player.on('timeupdate', () => {
+            persistPosition();
+        });
+
         player.on('playing', () => {
             setShowAudioPlayer(true);
             onPlayStateChangeRef.current?.(true);
@@ -171,13 +223,23 @@ const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Re
         });
 
         player.on('pause', () => {
+            persistPosition(true);
             onPlayStateChangeRef.current?.(false);
         });
 
         player.on('ended', () => {
+            // A finished episode must restart from the beginning next time.
+            clearPlaybackPosition(currentSrc);
             onPlayStateChangeRef.current?.(false);
             onEndedRef.current?.();
         });
+
+        const handlePageHide = () => persistPosition(true);
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'hidden') persistPosition(true);
+        };
+        window.addEventListener('pagehide', handlePageHide);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
 
         if (ref) {
             (ref as any).current = {
@@ -208,6 +270,14 @@ const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Re
                 },
             };
         }
+
+        return () => {
+            persistPosition(true);
+            window.removeEventListener('pagehide', handlePageHide);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            player.destroy();
+            playerInstanceRef.current = null;
+        };
     }, [src]);
 
     const upcomingCount = upcomingItems.length;

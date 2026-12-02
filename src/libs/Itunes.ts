@@ -52,7 +52,7 @@ interface RssFeed {
 export const searchPodcastEpisodeFromItunes = async (q: string, entity: string, country: string, excludeFeedId: string, offset: number, limit: number, totalCount: number): Promise<FeedItem[]> => {
     const res = await fetch(`https://itunes.apple.com/search?term=${q}&entity=${entity}&media=podcast&country=${country}&limit=${totalCount}&explicit=No`)
     const jsonResp = await res.json()
-    var items: FeedItem[] = []
+    const items: FeedItem[] = []
     const excludeFeedIdList = excludeFeedId.split(',')
     for (const resultItem of jsonResp.results) {
         if (excludeFeedIdList.includes(String(resultItem.collectionId))) {
@@ -132,7 +132,7 @@ export const getPodcastInfo = async (podcastId: string): Promise<FeedChannel> =>
     const res = await fetch(`https://itunes.apple.com/lookup?id=${podcastId}&entity=podcast`)
     const jsonResp = await res.json()
     const podcastInfo = jsonResp.results[0]
-    let channelInfo: FeedChannel = {
+    const channelInfo: FeedChannel = {
         Id: podcastInfo.collectionId,
         Title: podcastInfo.collectionName,
         ChannelDesc: "",
@@ -184,11 +184,11 @@ export const getPodcastAllInfo = async (podcastId: string): Promise<{ podcast: F
     const rssFeed = await parsePodcastRSS(feedLink);
     assertChannelAllowed(rssFeed)
 
-    var episodeList: FeedItem[] = []
+    const episodeList: FeedItem[] = []
     rssFeed.items.filter(isAllowedRssItem).forEach(item => {
         episodeList.push(buildFeedItemModel(rssFeed, feedLink, item.guid, podcastId, '', itunesArtwork));
     })
-    var channelInfo: FeedChannel = buildFeedChannelModel(rssFeed, feedLink, podcastId, itunesArtwork);
+    const channelInfo: FeedChannel = buildFeedChannelModel(rssFeed, feedLink, podcastId, itunesArtwork);
     channelInfo.Items = episodeList
     channelInfo.Count = episodeList.length
 
@@ -215,7 +215,7 @@ export const getPodcastEpisodeInfo = async (podcastId: string, episodeId: string
     })) {
         throw new Error(CONTENT_POLICY_ERROR)
     }
-    var channelInfo: FeedChannel = buildFeedChannelModel(rss, feedLink, podcastId, itunesArtwork);
+    const channelInfo: FeedChannel = buildFeedChannelModel(rss, feedLink, podcastId, itunesArtwork);
 
     return {
         podcast: channelInfo,
@@ -233,7 +233,7 @@ const buildFeedItemModel = (rssFeed: RssFeed, feedLink: string, episodeId: strin
     })
     const resolvedGuid = targetItem?.guid || episodeId
     const formatedPubDate = new Date(targetItem?.pubDate || '').toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-');
-    var formaedDuration = '';
+    let formaedDuration = '';
     const durationStr = String(targetItem?.itunes.duration || '')
     if (durationStr.includes(':')) {
         formaedDuration = durationStr
@@ -241,7 +241,7 @@ const buildFeedItemModel = (rssFeed: RssFeed, feedLink: string, episodeId: strin
         const durationInt = parseInt(durationStr || '0')
         formaedDuration = convertMillsTimeToDuration(durationInt)
     }
-    var episodeInfo: FeedItem = {
+    const episodeInfo: FeedItem = {
         Id: resolvedGuid,
         ChannelId: podcastId,
         Title: targetItem?.title || '',
@@ -283,7 +283,7 @@ const buildFeedChannelModel = (rssFeed: RssFeed, feedLink: string, podcastId: st
     const fallbackImageUrls = Array.from(
         new Set([rssFeed.itunes.image, rssFeed.imageUrl, itunesArtwork].filter(Boolean))
     );
-    var channelInfo: FeedChannel = {
+    const channelInfo: FeedChannel = {
         Id: podcastId,
         Title: rssFeed.title,
         ChannelDesc: rssFeed.description || '',

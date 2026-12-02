@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import { AppProvider, useAppContext } from '../component/AppContext'
+import { useAppContext } from '../component/AppContext'
 import Header from '../component/Header'
 import Footer from '../component/Footer'
 import ApplePodcastMockup, { type GuideStep, type GuideLang } from '../component/ApplePodcastMockup'
@@ -399,11 +399,11 @@ function GuideContent() {
 
 export default function ApplePodcastGuidePage() {
   return (
-    <AppProvider>
+    <>
       <Header title="Porkast Guide">
         <GuideContent />
       </Header>
       <Footer />
-    </AppProvider>
+    </>
   )
 }

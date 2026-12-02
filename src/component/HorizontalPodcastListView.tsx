@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from 'react-router-dom'
 import parse from 'html-react-parser'
 import { AvatarImage } from "./PorkastImage";
 
@@ -34,7 +35,7 @@ export default function HorizontalPodcastListView(props: ScrollPodcastListViewPr
         <div className="carousel rounded-box w-full max-w-2xl">
             {
                 channelInfoList.map((podcastChannelInfo) => (
-                    <a href={`/podcast/${podcastChannelInfo.Id}`} key={podcastChannelInfo.Id} className="carousel-item mr-4 w-24">
+                    <Link to={`/podcast/${podcastChannelInfo.Id}`} key={podcastChannelInfo.Id} className="carousel-item mr-4 w-24">
                         <div className="mb-2">
                             <AvatarImage
                                 className="w-24 h-24"
@@ -43,7 +44,7 @@ export default function HorizontalPodcastListView(props: ScrollPodcastListViewPr
                             />
                             <div className="w-20 ml-2 mr-2 text-sm truncate">{parse(podcastChannelInfo.Title)}</div>
                         </div>
-                    </a>
+                    </Link>
                 ))
             }
         </div>

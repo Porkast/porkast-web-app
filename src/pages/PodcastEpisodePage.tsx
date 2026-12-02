@@ -1,9 +1,9 @@
-import { useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Footer from '../component/Footer'
 import Header from '../component/Header'
 import AudioPlayButton from '../component/AudioPlayButton'
-import { AppProvider, useAppContext } from '../component/AppContext'
+import { useAppContext } from '../component/AppContext'
 import AddListenLaterButton from '../component/AddListenLaterButton'
 import AddToPlaylistButton from '../component/AddToPlaylistButton'
 import ShowNotesViewer from '../component/ShowNotesViewer'
@@ -55,12 +55,12 @@ export default function PodcastEpisodePage() {
 
     if (loadFailed) {
         return (
-            <AppProvider>
+            <>
                 <Header>
                     <ContentUnavailable />
                 </Header>
                 <Footer />
-            </AppProvider>
+            </>
         )
     }
 
@@ -87,7 +87,7 @@ export default function PodcastEpisodePage() {
     }
 
     return (
-        <AppProvider>
+        <>
             <Header >
                 <div className="w-full flex justify-center mb-9 min-h-screen">
                     <div className='w-full max-w-2xl pl-6 pr-6'>
@@ -107,7 +107,7 @@ export default function PodcastEpisodePage() {
                                     />
                                 </div>
                                 <div className="ml-3 min-w-0 flex-1">
-                                    <a href={podcastChannelLink} className="text-base font-bold mt-2 block break-words">{podcastInfo.Title}</a>
+                                    <Link to={podcastChannelLink} className="text-base font-bold mt-2 block break-words">{podcastInfo.Title}</Link>
                                     <div className="text-sm font-medium text-gray-500 mt-2 break-words">By {podcastInfo.Author}</div>
                                     <div className="flex justify-start mt-4">
                                         <a className="btn btn-neutral btn-sm flex items-center rounded-lg md:text-base text-xs" href={episode.FeedLink} target="_blank" rel="noopener noreferrer">
@@ -168,6 +168,6 @@ export default function PodcastEpisodePage() {
                 </div>
             </Header>
             <Footer />
-        </AppProvider>
+        </>
     )
 }

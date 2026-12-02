@@ -369,7 +369,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         (currentIndex !== -1 && currentIndex + 1 < activeItems.length) || hasMoreQueueItems;
     const hasPreviousItem = currentIndex > 0;
 
-    // Avoid duplicate nested providers when both App.tsx and page components wrap <AppProvider>
+    // Safety net: pages must not wrap their content in <AppProvider> (the root
+    // provider owns the player and queue). If one sneaks in, pass through instead
+    // of mounting a second player.
     if (parentContext.isProvided) {
         return <>{children}</>;
     }

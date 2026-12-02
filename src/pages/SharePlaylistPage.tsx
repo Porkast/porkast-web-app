@@ -1,6 +1,5 @@
 import { useParams, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { AppProvider } from '../component/AppContext'
 import Footer from '../component/Footer'
 import Header from '../component/Header'
 import { CopyRSSLinkBtn } from '../component/Share'
@@ -68,47 +67,45 @@ export default function SharePlaylistPage() {
 
     return (
         <>
-            <AppProvider>
-                <Header>
-                    <div className="w-full flex justify-center min-h-screen">
-                        <div className="w-full max-w-2xl">
-                            <div className="w-full flex justify-center">
-                                <div className="text-2xl font-bold">{playlistName} - RSS Source Viewer</div>
-                            </div>
-                            <div className="w-full flex justify-center pl-6 pr-6 pt-9">
-                                <div className="text-base">{nickname}{`'s Porkast Playlist`}</div>
-                            </div>
-                            <div className="w-full flex justify-center pl-6 pr-6 mt-4">
-                                <a className="link link-primary" href={rssLink} target="_blank" rel="noopener noreferrer">RSS Link</a>
-                            </div>
-                            <div className="w-full flex justify-center pl-6 pr-6 mt-4">
-                                <CopyRSSLinkBtn rssLink={shareLink ?? rssLink} />
-                            </div>
-                            <div className="w-full flex justify-center pl-6 pr-6 mt-3">
-                                <Link
-                                    to={`/guide/apple-podcast?url=${encodeURIComponent(shareLink ?? rssLink)}&type=playlist&title=${encodeURIComponent(playlistName || `${nickname}'s Playlist`)}`}
-                                    className="btn btn-outline btn-primary btn-sm rounded-full gap-2"
-                                >
-                                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="2" />
-                                        <path d="M12 2a10 10 0 0 0-7.07 17.07l1.42-1.42A8 8 0 1 1 12 20v2a10 10 0 0 0 0-20z" />
-                                    </svg>
-                                    How to subscribe in Apple Podcasts? (Tutorial)
-                                </Link>
-                            </div>
-                            <div className="w-full flex justify-center pl-6 pr-6 mt-3">
-                                <div className="text-xs text-gray-500 text-center">Copy the RSS link and paste it into Apple Podcasts or your preferred podcast player to subscribe</div>
-                            </div>
-                            <div className="w-full max-w-2xl mt-6 pl-6 pr-6">
-                                <div className="w-full flex justify-center rounded-lg border border-solid border-primary h-96 overflow-scroll">
-                                    <XMLViewer collapsible theme={xmlViewerCustomTheme} xml={xml} />
-                                </div>
+            <Header>
+                <div className="w-full flex justify-center min-h-screen">
+                    <div className="w-full max-w-2xl">
+                        <div className="w-full flex justify-center">
+                            <div className="text-2xl font-bold">{playlistName} - RSS Source Viewer</div>
+                        </div>
+                        <div className="w-full flex justify-center pl-6 pr-6 pt-9">
+                            <div className="text-base">{nickname}{`'s Porkast Playlist`}</div>
+                        </div>
+                        <div className="w-full flex justify-center pl-6 pr-6 mt-4">
+                            <a className="link link-primary" href={rssLink} target="_blank" rel="noopener noreferrer">RSS Link</a>
+                        </div>
+                        <div className="w-full flex justify-center pl-6 pr-6 mt-4">
+                            <CopyRSSLinkBtn rssLink={shareLink ?? rssLink} />
+                        </div>
+                        <div className="w-full flex justify-center pl-6 pr-6 mt-3">
+                            <Link
+                                to={`/guide/apple-podcast?url=${encodeURIComponent(shareLink ?? rssLink)}&type=playlist&title=${encodeURIComponent(playlistName || `${nickname}'s Playlist`)}`}
+                                className="btn btn-outline btn-primary btn-sm rounded-full gap-2"
+                            >
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="2" />
+                                    <path d="M12 2a10 10 0 0 0-7.07 17.07l1.42-1.42A8 8 0 1 1 12 20v2a10 10 0 0 0 0-20z" />
+                                </svg>
+                                How to subscribe in Apple Podcasts? (Tutorial)
+                            </Link>
+                        </div>
+                        <div className="w-full flex justify-center pl-6 pr-6 mt-3">
+                            <div className="text-xs text-gray-500 text-center">Copy the RSS link and paste it into Apple Podcasts or your preferred podcast player to subscribe</div>
+                        </div>
+                        <div className="w-full max-w-2xl mt-6 pl-6 pr-6">
+                            <div className="w-full flex justify-center rounded-lg border border-solid border-primary h-96 overflow-scroll">
+                                <XMLViewer collapsible theme={xmlViewerCustomTheme} xml={xml} />
                             </div>
                         </div>
                     </div>
-                </Header>
-                <Footer />
-            </AppProvider>
+                </div>
+            </Header>
+            <Footer />
         </>
     )
 }

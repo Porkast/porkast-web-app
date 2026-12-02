@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import EpisodeCard from '../component/EpisodeCard'
 import Header from '../component/Header'
 import Footer from '../component/Footer'
-import { AppProvider, useAppContext } from '../component/AppContext'
+import { useAppContext } from '../component/AppContext'
 import type { FeedItem } from '../types/feed_item'
 import AddExcludeFeedIdDialog, { AddExcludeFeedIdDialogRef } from '../component/AddExcludeFeedIdDialog'
 import SubscribeKeywrodDialog, { SubscribeKeywrodDialogRef } from '../component/SubscribeKeywrodDialog'
@@ -110,93 +110,91 @@ export default function SearchPage() {
     }
 
     return (
-        <AppProvider>
-            <div className="w-full">
-                <Header keyword={q || ""} title='Search'>
-                    <div className="w-full flex justify-center pl-6 pr-6">
-                        <div className="w-full max-w-2xl">
-                            {blockedQuery ? (
-                                <div className="alert alert-warning flex justify-between items-center gap-4">
-                                    <span>This search term is not allowed by our Content Policy. Adult and prohibited content is filtered from Porkast.</span>
-                                    <Link to="/content-policy" className="btn btn-sm btn-primary whitespace-nowrap shrink-0">Content Policy</Link>
-                                </div>
-                            ) : (
-                                <>
-                                    <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
-                                    {loading ? (
-                                        <>
-                                            <SkeletonSearchEpisodeView />
-                                            <SkeletonSearchEpisodeView />
-                                            <SkeletonSearchEpisodeView />
-                                        </>
-                                    ) : (
-                                        searchResults?.map((item: FeedItem) => {
-                                            return (
-                                                <EpisodeCard key={item.Id} data={{
-                                                    itemId: item.GUID,
-                                                    channelId: item.ChannelId,
-                                                    title: item.HighlightTitle,
-                                                    description: item.TextDescription,
-                                                    image: item.ImageUrl,
-                                                    fallbackImages: [item.ChannelImageUrl],
-                                                    link: item.Link,
-                                                    rssLink: item.FeedLink,
-                                                    channelName: item.HighlightChannelTitle,
-                                                    authorName: item.Author,
-                                                    pubDate: item.PubDate,
-                                                    audioLength: item.Duration,
-                                                    audioSrc: item.EnclosureUrl,
-                                                    showExcludeBtn: true
+        <div className="w-full">
+            <Header keyword={q || ""} title='Search'>
+                <div className="w-full flex justify-center pl-6 pr-6">
+                    <div className="w-full max-w-2xl">
+                        {blockedQuery ? (
+                            <div className="alert alert-warning flex justify-between items-center gap-4">
+                                <span>This search term is not allowed by our Content Policy. Adult and prohibited content is filtered from Porkast.</span>
+                                <Link to="/content-policy" className="btn btn-sm btn-primary whitespace-nowrap shrink-0">Content Policy</Link>
+                            </div>
+                        ) : (
+                            <>
+                                <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
+                                {loading ? (
+                                    <>
+                                        <SkeletonSearchEpisodeView />
+                                        <SkeletonSearchEpisodeView />
+                                        <SkeletonSearchEpisodeView />
+                                    </>
+                                ) : (
+                                    searchResults?.map((item: FeedItem) => {
+                                        return (
+                                            <EpisodeCard key={item.Id} data={{
+                                                itemId: item.GUID,
+                                                channelId: item.ChannelId,
+                                                title: item.HighlightTitle,
+                                                description: item.TextDescription,
+                                                image: item.ImageUrl,
+                                                fallbackImages: [item.ChannelImageUrl],
+                                                link: item.Link,
+                                                rssLink: item.FeedLink,
+                                                channelName: item.HighlightChannelTitle,
+                                                authorName: item.Author,
+                                                pubDate: item.PubDate,
+                                                audioLength: item.Duration,
+                                                audioSrc: item.EnclosureUrl,
+                                                showExcludeBtn: true
+                                            }}
+                                                onExcludeModalBtnClick={showExcludeDialog}
+                                                onPlay={() => {
+                                                    nextQueuePageRef.current = page + 1
+                                                    playEpisode(feedItemToQueueItem(item), {
+                                                        items: queueItems,
+                                                        sourceTitle,
+                                                        sourceKey,
+                                                        hasMore: page < totalPage,
+                                                        loadMore: loadMoreForQueue,
+                                                    })
                                                 }}
-                                                    onExcludeModalBtnClick={showExcludeDialog}
-                                                    onPlay={() => {
-                                                        nextQueuePageRef.current = page + 1
-                                                        playEpisode(feedItemToQueueItem(item), {
-                                                            items: queueItems,
-                                                            sourceTitle,
-                                                            sourceKey,
-                                                            hasMore: page < totalPage,
-                                                            loadMore: loadMoreForQueue,
-                                                        })
-                                                    }}
-                                                />
-                                            )
-                                        })
-                                    )}
-                                    <div className='flex justify-start w-full'>
-                                        <button className="btn btn-primary rounded-lg ml-4" onClick={showSubscribeSearchKeywordDialog}>
-                                            <span className="font-bold text-base">Subscribe {q}</span>
-                                        </button>
-                                    </div>
-                                </>
-                            )}
-                        </div>
+                                            />
+                                        )
+                                    })
+                                )}
+                                <div className='flex justify-start w-full'>
+                                    <button className="btn btn-primary rounded-lg ml-4" onClick={showSubscribeSearchKeywordDialog}>
+                                        <span className="font-bold text-base">Subscribe {q}</span>
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </div>
-                    <div className="w-full flex justify-center pt-6 pb-9">
-                        <div className="join">
-                            {
-                                isPreBtnClickable ? (
-                                    <Link className="join-item btn btn-neutral" to={prevPageUrl} onClick={() => smoothScrollToTop()}>«</Link>
-                                ) : (
-                                    <button className="join-item btn btn-neutral btn-disabled">«</button>
-                                )
-                            }
-                            <button className="join-item btn btn-neutral">Page {page}</button>
-                            {
-                                isNextBtnClickable ? (
-                                    <Link className="join-item btn btn-neutral" to={nextPageUrl} onClick={() => smoothScrollToTop()}>»</Link>
-                                ) : (
-                                    <button className="join-item btn btn-neutral btn-disabled">»</button>
-                                )
-                            }
-                        </div>
+                </div>
+                <div className="w-full flex justify-center pt-6 pb-9">
+                    <div className="join">
+                        {
+                            isPreBtnClickable ? (
+                                <Link className="join-item btn btn-neutral" to={prevPageUrl} onClick={() => smoothScrollToTop()}>«</Link>
+                            ) : (
+                                <button className="join-item btn btn-neutral btn-disabled">«</button>
+                            )
+                        }
+                        <button className="join-item btn btn-neutral">Page {page}</button>
+                        {
+                            isNextBtnClickable ? (
+                                <Link className="join-item btn btn-neutral" to={nextPageUrl} onClick={() => smoothScrollToTop()}>»</Link>
+                            ) : (
+                                <button className="join-item btn btn-neutral btn-disabled">»</button>
+                            )
+                        }
                     </div>
-                    <AddExcludeFeedIdDialog ref={addExcludeFeedIdDialogRef} />
-                    <SubscribeKeywrodDialog ref={subscribeSearchKeywordDialogRef} />
-                </Header>
-                <Footer />
-            </div>
-        </AppProvider>
+                </div>
+                <AddExcludeFeedIdDialog ref={addExcludeFeedIdDialogRef} />
+                <SubscribeKeywrodDialog ref={subscribeSearchKeywordDialogRef} />
+            </Header>
+            <Footer />
+        </div>
     )
 }
 

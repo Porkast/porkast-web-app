@@ -1,6 +1,6 @@
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AppProvider, useAppContext } from '../../component/AppContext'
+import { useAppContext } from '../../component/AppContext'
 import EpisodeCard from '../../component/EpisodeCard'
 import Footer from '../../component/Footer'
 import Header from '../../component/Header'
@@ -99,90 +99,88 @@ export default function SubscriptionKeywordPage() {
     if (loading) return <Loading />
 
     return (
-        <AppProvider>
-            <div>
-                <Header title="Subscription">
-                    <div className="w-full flex justify-center mb-9 min-h-screen">
-                        <div className='w-full max-w-2xl pl-6 pr-6'>
-                            <div className="w-full mb-10">
-                                <div className="flex justify-start mt-4">
-                                    <AvatarImage className="w-28 shrink-0" displayName={nickname} />
-                                    <div className="ml-3 min-w-0 flex-1">
-                                        <div className="md:text-2xl text-xl font-bold break-words">#{decodedKeyword}</div>
-                                        <div className="text-sm font-medium text-gray-500 mt-2 break-words">Search keyword #{decodedKeyword} subscription</div>
-                                        {
-                                            isMyPage ? (
-                                                <div className="mt-4 -ml-2 flex justify-start flex-wrap gap-y-2">
-                                                    <ShareSearchSubscriptionBtn userId={resolvedOwnerId} keyword={keyword!} />
-                                                    <UnsubscribeKeywordButton userId={resolvedOwnerId} keyword={keyword!} />
-                                                </div>
-                                            ) : (
-                                                <div className="mt-4 -ml-2 flex justify-start">
-                                                    <SubscribeListenLaterBtn creatorId={resolvedOwnerId} />
-                                                </div>
-                                            )
-                                        }
-                                    </div>
+        <div>
+            <Header title="Subscription">
+                <div className="w-full flex justify-center mb-9 min-h-screen">
+                    <div className='w-full max-w-2xl pl-6 pr-6'>
+                        <div className="w-full mb-10">
+                            <div className="flex justify-start mt-4">
+                                <AvatarImage className="w-28 shrink-0" displayName={nickname} />
+                                <div className="ml-3 min-w-0 flex-1">
+                                    <div className="md:text-2xl text-xl font-bold break-words">#{decodedKeyword}</div>
+                                    <div className="text-sm font-medium text-gray-500 mt-2 break-words">Search keyword #{decodedKeyword} subscription</div>
+                                    {
+                                        isMyPage ? (
+                                            <div className="mt-4 -ml-2 flex justify-start flex-wrap gap-y-2">
+                                                <ShareSearchSubscriptionBtn userId={resolvedOwnerId} keyword={keyword!} />
+                                                <UnsubscribeKeywordButton userId={resolvedOwnerId} keyword={keyword!} />
+                                            </div>
+                                        ) : (
+                                            <div className="mt-4 -ml-2 flex justify-start">
+                                                <SubscribeListenLaterBtn creatorId={resolvedOwnerId} />
+                                            </div>
+                                        )
+                                    }
                                 </div>
-                                <div className="mt-4 text-sm text-gray-500 break-words">{nickname}@Porkast</div>
                             </div>
-                            <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
-                            {
-                                itemList.map((item, index) => {
-                                    return (
-                                        <EpisodeCard key={index} data={{
-                                            itemId: item.GUID,
-                                            channelId: item.FeedId,
-                                            title: item.Title,
-                                            description: item.Description,
-                                            image: item.ImageUrl,
-                                            fallbackImages: [item.ChannelImageUrl],
-                                            link: item.Link,
-                                            rssLink: item.FeedLink,
-                                            channelName: item.ChannelTitle,
-                                            authorName: item.Author,
-                                            pubDate: item.PubDate,
-                                            audioLength: item.Duration,
-                                            audioSrc: item.EnclosureUrl
+                            <div className="mt-4 text-sm text-gray-500 break-words">{nickname}@Porkast</div>
+                        </div>
+                        <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
+                        {
+                            itemList.map((item, index) => {
+                                return (
+                                    <EpisodeCard key={index} data={{
+                                        itemId: item.GUID,
+                                        channelId: item.FeedId,
+                                        title: item.Title,
+                                        description: item.Description,
+                                        image: item.ImageUrl,
+                                        fallbackImages: [item.ChannelImageUrl],
+                                        link: item.Link,
+                                        rssLink: item.FeedLink,
+                                        channelName: item.ChannelTitle,
+                                        authorName: item.Author,
+                                        pubDate: item.PubDate,
+                                        audioLength: item.Duration,
+                                        audioSrc: item.EnclosureUrl
+                                    }}
+                                        onPlay={() => {
+                                            nextQueuePageRef.current = page + 1
+                                            playEpisode(feedItemToQueueItem(item), {
+                                                items: queueItems,
+                                                sourceTitle,
+                                                sourceKey,
+                                                hasMore: page < totalPageCalc,
+                                                loadMore: loadMoreForQueue,
+                                            })
                                         }}
-                                            onPlay={() => {
-                                                nextQueuePageRef.current = page + 1
-                                                playEpisode(feedItemToQueueItem(item), {
-                                                    items: queueItems,
-                                                    sourceTitle,
-                                                    sourceKey,
-                                                    hasMore: page < totalPageCalc,
-                                                    loadMore: loadMoreForQueue,
-                                                })
-                                            }}
-                                        />
+                                    />
+                                )
+                            })
+                        }
+                        <div className="w-full flex justify-center pt-6 pb-9">
+                            <div className="join">
+                                {
+                                    page > 1 ? (
+                                        <Link className="join-item btn btn-neutral" to={`/subscription/${encodeURIComponent(userId || '')}/${encodeURIComponent(decodedKeyword)}?page=${prevPage}`} onClick={() => smoothScrollToTop()}>«</Link>
+                                    ) : (
+                                        <button className="join-item btn btn-neutral btn-disabled">«</button>
                                     )
-                                })
-                            }
-                            <div className="w-full flex justify-center pt-6 pb-9">
-                                <div className="join">
-                                    {
-                                        page > 1 ? (
-                                            <Link className="join-item btn btn-neutral" to={`/subscription/${encodeURIComponent(userId || '')}/${encodeURIComponent(decodedKeyword)}?page=${prevPage}`} onClick={() => smoothScrollToTop()}>«</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">«</button>
-                                        )
-                                    }
-                                    <button className="join-item btn btn-neutral">Page {page}</button>
-                                    {
-                                        page < totalPageCalc ? (
-                                            <Link className="join-item btn btn-neutral" to={`/subscription/${encodeURIComponent(userId || '')}/${encodeURIComponent(decodedKeyword)}?page=${nextPage}`} onClick={() => smoothScrollToTop()}>»</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">»</button>
-                                        )
-                                    }
-                                </div>
+                                }
+                                <button className="join-item btn btn-neutral">Page {page}</button>
+                                {
+                                    page < totalPageCalc ? (
+                                        <Link className="join-item btn btn-neutral" to={`/subscription/${encodeURIComponent(userId || '')}/${encodeURIComponent(decodedKeyword)}?page=${nextPage}`} onClick={() => smoothScrollToTop()}>»</Link>
+                                    ) : (
+                                        <button className="join-item btn btn-neutral btn-disabled">»</button>
+                                    )
+                                }
                             </div>
                         </div>
                     </div>
-                </Header>
-                <Footer />
-            </div>
-        </AppProvider>
+                </div>
+            </Header>
+            <Footer />
+        </div>
     )
 }
