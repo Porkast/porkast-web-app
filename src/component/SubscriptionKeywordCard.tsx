@@ -80,10 +80,7 @@ const TrashIcon = () => (
 const MAX_VISIBLE_CHIPS = 3
 
 const Chip = ({ icon, children, title }: { icon: React.ReactNode; children: React.ReactNode; title?: string }) => (
-    <span
-        title={title}
-        className="inline-flex items-center gap-1 h-7 px-2 rounded-lg border border-base-300/70 bg-base-200/40 text-xs text-base-content/60 whitespace-nowrap"
-    >
+    <span title={title} className="pk-chip">
         {icon}
         {children}
     </span>
@@ -163,15 +160,15 @@ const KeywordActionsMenu = ({ userId, keyword }: KeywordActionsMenuProps) => {
         <details
             ref={detailsRef}
             onToggle={onToggle}
-            className={`dropdown dropdown-end ${openUp ? 'dropdown-top' : ''} absolute top-3 right-3 z-20`}
+            className={`dropdown dropdown-end ${openUp ? 'dropdown-top' : ''} absolute top-2.5 right-2.5 z-20`}
         >
             <summary
                 aria-label="Keyword actions"
-                className="flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-lg text-base-content/40 transition-colors outline-none hover:bg-base-200 hover:text-base-content/70 focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden"
+                className="pk-icon-btn cursor-pointer list-none [&::-webkit-details-marker]:hidden"
             >
                 <MoreIcon />
             </summary>
-            <ul className={`dropdown-content menu z-[60] w-44 rounded-box border border-base-200 bg-base-100 p-1.5 text-sm shadow-lg ${openUp ? 'mb-1' : 'mt-1'}`}>
+            <ul className={`dropdown-content menu z-[60] w-44 rounded-box border border-[var(--pk-hairline)] bg-[#1a1512] p-1.5 text-sm shadow-lg ${openUp ? 'mb-1' : 'mt-1'}`}>
                 <li>
                     <button className="gap-2.5" onClick={onShareClick}>
                         <ShareIcon />
@@ -240,14 +237,14 @@ export default function SubscriptionKeywordCard({ item, userId }: SubscriptionKe
 
     const topContent = (
         <>
-            <div className="w-12 h-12 shrink-0 rounded-xl bg-base-200 text-base-content/60 flex items-center justify-center">
+            <div className="pk-kw-icon">
                 <HashIcon />
             </div>
             <div className="min-w-0 flex-1">
-                <h2 className="text-[17px] font-semibold leading-snug text-base-content truncate transition-colors group-hover:text-primary">
+                <h2 className="pk-kw-title">
                     {title}
                 </h2>
-                <p className="mt-1 text-sm text-base-content/60 truncate">
+                <p className="pk-kw-sub">
                     {episodeText}
                 </p>
             </div>
@@ -255,10 +252,10 @@ export default function SubscriptionKeywordCard({ item, userId }: SubscriptionKe
     )
 
     const topClassName =
-        'flex items-start gap-4 py-5 pl-5 pr-14 rounded-t-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset'
+        'pk-kw-top focus-visible:ring-2 focus-visible:ring-[var(--pk-accent)]/40'
 
     return (
-        <div className="group relative w-full bg-base-100 rounded-2xl border border-base-200 shadow-sm mb-4 transition-all hover:border-base-300 hover:shadow-md has-[details[open]]:z-30">
+        <div className="group relative pk-kw-card has-[details[open]]:z-30">
             {hasKeyword ? (
                 <Link to={href} className={topClassName}>
                     {topContent}
@@ -269,9 +266,9 @@ export default function SubscriptionKeywordCard({ item, userId }: SubscriptionKe
 
             {hasKeyword && <KeywordActionsMenu userId={userId} keyword={item.Keyword} />}
 
-            <div className="border-t border-base-200" />
+            <div className="border-t border-[var(--pk-hairline)]" />
 
-            <div className="flex flex-wrap items-center gap-1.5 px-5 py-2.5">
+            <div className="pk-kw-chips">
                 {visibleChips.map(chip => (
                     <Chip key={chip.key} icon={chip.icon} title={chip.title}>
                         {chip.label}
@@ -282,7 +279,7 @@ export default function SubscriptionKeywordCard({ item, userId }: SubscriptionKe
                         type="button"
                         aria-expanded={chipsExpanded}
                         onClick={() => setChipsExpanded(prev => !prev)}
-                        className="inline-flex h-7 items-center rounded-lg border border-base-300/70 bg-base-200/40 px-2 text-xs text-base-content/60 transition-colors hover:border-base-300 hover:text-base-content"
+                        className="pk-chip transition-colors hover:text-[var(--pk-ink-1)]"
                     >
                         {chipsExpanded ? 'Less' : `+${hiddenChipCount}`}
                     </button>

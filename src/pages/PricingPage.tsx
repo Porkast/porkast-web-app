@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAppContext } from '../component/AppContext'
-import Footer from '../component/Footer'
 import Header from '../component/Header'
 import { MsgAlertType } from '../component/MsgAlert'
 import {
@@ -273,12 +272,15 @@ function PricingContent() {
     }
 
     return (
-        <div className="w-full flex justify-center min-h-screen">
-            <div className="w-full max-w-6xl px-6 pt-12 pb-16">
-                <div className="text-center max-w-2xl mx-auto">
-                    <div className="badge badge-primary badge-outline mb-4">Upgrade</div>
-                    <h1 className="text-4xl font-bold">Unlock More Keywords</h1>
-                    <p className="mt-4 text-gray-500">
+        <div className="w-full">
+            <div className="w-full max-w-6xl pb-8">
+                <div className="max-w-2xl">
+                    <div className="pk-eyebrow">
+                        <span className="pk-eyebrow-dot" aria-hidden="true" />
+                        Membership
+                    </div>
+                    <h1 className="pk-hero-title mt-4">Unlock More Keywords</h1>
+                    <p className="pk-hero-sub">
                         Subscribe to more search topics and build a richer podcast discovery radar.
                     </p>
                 </div>
@@ -290,14 +292,14 @@ function PricingContent() {
                 )}
 
                 {activePaid && status && (
-                    <div className="mt-8 max-w-2xl mx-auto card bg-base-200 shadow-lg">
-                        <div className="card-body flex-row items-center justify-between flex-wrap gap-4">
+                    <div className="mt-8 max-w-2xl rounded-2xl border border-[var(--pk-hairline)] bg-[var(--pk-surface-1)] p-6">
+                        <div className="flex items-center justify-between flex-wrap gap-4">
                             <div>
-                                <div className="text-sm text-gray-500">Current plan</div>
-                                <div className="text-xl font-bold">{formatTier(status.tier)}</div>
-                                <div className="text-sm text-gray-500 mt-1">{formatKeywordUsage(status)}</div>
+                                <div className="text-sm text-[var(--pk-ink-3)]">Current plan</div>
+                                <div className="text-xl font-semibold mt-0.5">{formatTier(status.tier)}</div>
+                                <div className="text-sm text-[var(--pk-ink-2)] mt-1">{formatKeywordUsage(status)}</div>
                                 {status.provider === 'appstore' && (
-                                    <div className="text-sm text-gray-500 mt-1">Subscribed via the App Store</div>
+                                    <div className="text-sm text-[var(--pk-ink-2)] mt-1">Subscribed via the App Store</div>
                                 )}
                                 {!status.willRenew && (
                                     <div className="text-sm text-warning mt-1">Renewal cancelled — access until expiry</div>
@@ -316,23 +318,22 @@ function PricingContent() {
                     </div>
                 )}
 
-                <div className="grid gap-6 md:grid-cols-3 mt-10">
+                <div className="grid gap-5 md:grid-cols-3 mt-10">
                     {PLANS.map((plan) => (
                         <div
                             key={plan.key}
-                            className={`card bg-base-100 shadow-xl ${plan.highlight ? 'border-2 border-primary' : ''}`}
+                            className={`flex flex-col rounded-2xl border bg-[var(--pk-surface-1)] p-6 transition-colors ${plan.highlight ? 'border-[var(--pk-accent)]/55' : 'border-[var(--pk-hairline)]'}`}
                         >
-                            <div className="card-body">
-                                <div className="flex items-center justify-between">
-                                    <h2 className="card-title">{plan.name}</h2>
-                                    {plan.highlight && <span className="badge badge-primary">Popular</span>}
-                                </div>
-                                <div className="mt-2">
-                                    <span className="text-3xl font-bold">{plan.price}</span>
-                                    <span className="text-gray-500 ml-2">{plan.period}</span>
-                                </div>
-                                <p className="text-sm text-gray-500 mt-2">{plan.tagline}</p>
-                                <ul className="mt-4 space-y-2 flex-1">
+                            <div className="flex items-center justify-between gap-3">
+                                <h2 className="text-[19px] font-semibold text-[var(--pk-ink-1)]">{plan.name}</h2>
+                                {plan.highlight && <span className="pk-tag" style={{ fontSize: 11, padding: '5px 8px' }}>Popular</span>}
+                            </div>
+                            <div className="mt-3">
+                                <span className="text-[34px] leading-none" style={{ fontFamily: 'var(--pk-serif)' }}>{plan.price}</span>
+                                <span className="text-[var(--pk-ink-3)] ml-2 text-sm">{plan.period}</span>
+                            </div>
+                            <p className="text-sm text-[var(--pk-ink-2)] mt-3">{plan.tagline}</p>
+                            <ul className="mt-5 space-y-2.5 flex-1">
                                     {plan.features.map((feature) => (
                                         <li key={feature} className="flex items-start gap-2 text-sm">
                                             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 mt-0.5 shrink-0 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -342,19 +343,18 @@ function PricingContent() {
                                         </li>
                                     ))}
                                 </ul>
-                                <div className="card-actions mt-6">
+                                <div className="mt-7">
                                     {renderCta(plan)}
                                 </div>
-                            </div>
                         </div>
                     ))}
                 </div>
 
                 {status && status.tier !== 'free' && (
-                    <div className="text-center text-sm text-gray-500 mt-8">{formatKeywordUsage(status)}</div>
+                    <div className="text-center text-sm text-[var(--pk-ink-2)] mt-8">{formatKeywordUsage(status)}</div>
                 )}
 
-                <p className="text-center text-xs text-gray-400 mt-8">
+                <p className="text-center text-xs text-[var(--pk-ink-3)] mt-8">
                     Prices in USD. Subscriptions renew monthly until cancelled. Cancel anytime from Manage subscription.
                 </p>
             </div>
@@ -364,11 +364,8 @@ function PricingContent() {
 
 export default function PricingPage() {
     return (
-        <>
-            <Header title="Pricing">
-                <PricingContent />
-            </Header>
-            <Footer />
-        </>
+        <Header title="Pricing">
+            <PricingContent />
+        </Header>
     )
 }

@@ -2,7 +2,8 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import EpisodeCard from '../component/EpisodeCard'
 import Header from '../component/Header'
-import Footer from '../component/Footer'
+import PageHero from '../component/Hero'
+import Pagination from '../component/Pagination'
 import { useAppContext } from '../component/AppContext'
 import type { FeedItem } from '../types/feed_item'
 import AddExcludeFeedIdDialog, { AddExcludeFeedIdDialogRef } from '../component/AddExcludeFeedIdDialog'
@@ -10,13 +11,7 @@ import SubscribeKeywrodDialog, { SubscribeKeywrodDialogRef } from '../component/
 import { searchPodcastEpisodeFromItunes } from '../libs/Itunes'
 import { SkeletonSearchEpisodeView } from '../component/SkeletonView'
 import { isBlockedSearchQuery } from '../libs/contentFilter'
-import { smoothScrollToTop } from '../libs/Common'
 import { feedItemToQueueItem } from '../types/audio_player'
-
-enum Page {
-    NextPage,
-    PrePage
-}
 
 export default function SearchPage() {
     const [searchParams] = useSearchParams()
@@ -60,6 +55,9 @@ export default function SearchPage() {
             if (data.length > 0) {
                 setTotalCount(data[0].Count)
                 setTotalPage(Math.ceil(data[0].Count / limit))
+            } else {
+                setTotalCount(0)
+                setTotalPage(1)
             }
         }).finally(() => setLoading(false))
     }, [q, page, country, excludeFeedId, blockedQuery])
@@ -95,12 +93,6 @@ export default function SearchPage() {
         }
     }, [sourceKey, queueItems, totalPage, loadMoreForQueue, syncSourceQueue])
 
-    const prevPageUrl = getTargetPageUrl(q, page, totalPage, Page.PrePage, entity, country, excludeFeedId)
-    const nextPageUrl = getTargetPageUrl(q, page, totalPage, Page.NextPage, entity, country, excludeFeedId)
-
-    const isPreBtnClickable = page > 1
-    const isNextBtnClickable = page < totalPage
-
     const showExcludeDialog = (channelTitle: string, feedId: string) => {
         addExcludeFeedIdDialogRef.current?.showModal(channelTitle, feedId)
     }
@@ -109,102 +101,88 @@ export default function SearchPage() {
         subscribeSearchKeywordDialogRef.current?.showDialog(q || '', excludeFeedId || '', country, source)
     }
 
+    const buildPageUrl = (targetPage: number) =>
+        `/search?q=${encodeURIComponent(q)}&page=${targetPage}&entity=${entity}&country=${country}&excludeFeedId=${encodeURIComponent(excludeFeedId)}`
+
     return (
-        <div className="w-full">
-            <Header keyword={q || ""} title='Search'>
-                <div className="w-full flex justify-center pl-6 pr-6">
-                    <div className="w-full max-w-2xl">
-                        {blockedQuery ? (
-                            <div className="alert alert-warning flex justify-between items-center gap-4">
-                                <span>This search term is not allowed by our Content Policy. Adult and prohibited content is filtered from Porkast.</span>
-                                <Link to="/content-policy" className="btn btn-sm btn-primary whitespace-nowrap shrink-0">Content Policy</Link>
-                            </div>
-                        ) : (
-                            <>
-                                <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
-                                {loading ? (
-                                    <>
-                                        <SkeletonSearchEpisodeView />
-                                        <SkeletonSearchEpisodeView />
-                                        <SkeletonSearchEpisodeView />
-                                    </>
-                                ) : (
-                                    searchResults?.map((item: FeedItem) => {
-                                        return (
-                                            <EpisodeCard key={item.Id} data={{
-                                                itemId: item.GUID,
-                                                channelId: item.ChannelId,
-                                                title: item.HighlightTitle,
-                                                description: item.TextDescription,
-                                                image: item.ImageUrl,
-                                                fallbackImages: [item.ChannelImageUrl],
-                                                link: item.Link,
-                                                rssLink: item.FeedLink,
-                                                channelName: item.HighlightChannelTitle,
-                                                authorName: item.Author,
-                                                pubDate: item.PubDate,
-                                                audioLength: item.Duration,
-                                                audioSrc: item.EnclosureUrl,
-                                                showExcludeBtn: true
-                                            }}
-                                                onExcludeModalBtnClick={showExcludeDialog}
-                                                onPlay={() => {
-                                                    nextQueuePageRef.current = page + 1
-                                                    playEpisode(feedItemToQueueItem(item), {
-                                                        items: queueItems,
-                                                        sourceTitle,
-                                                        sourceKey,
-                                                        hasMore: page < totalPage,
-                                                        loadMore: loadMoreForQueue,
-                                                    })
-                                                }}
-                                            />
-                                        )
-                                    })
-                                )}
-                                <div className='flex justify-start w-full'>
-                                    <button className="btn btn-primary rounded-lg ml-4" onClick={showSubscribeSearchKeywordDialog}>
-                                        <span className="font-bold text-base">Subscribe {q}</span>
-                                    </button>
-                                </div>
-                            </>
-                        )}
-                    </div>
+        <Header keyword={q || ""} title='Search'>
+            <PageHero
+                coverTag="Search"
+                coverMono={(q || 'S').trim().charAt(0).toUpperCase()}
+                title={q ? `“${q}”` : 'Search'}
+                subtitle={q ? `Episodes matching “${q}” across podcast sources.` : 'Find episodes by keyword.'}
+                bylineAvatar={{ name: 'Porkast' }}
+                bylineName="Porkast Search"
+                meta={blockedQuery ? 'Filtered' : `${totalCount} result${totalCount === 1 ? '' : 's'}`}
+                actions={
+                    blockedQuery ? undefined : (
+                        <button type="button" className="pk-pill pk-pill--sm" onClick={showSubscribeSearchKeywordDialog}>
+                            Subscribe “{q}”
+                        </button>
+                    )
+                }
+            />
+
+            {blockedQuery ? (
+                <div className="pk-panel mt-8 flex flex-wrap items-center justify-between gap-4">
+                    <span className="text-sm text-[var(--pk-ink-2)]">
+                        This search term is not allowed by our Content Policy. Adult and prohibited content is filtered from Porkast.
+                    </span>
+                    <Link to="/content-policy" className="pk-pill pk-pill--sm">Content Policy</Link>
                 </div>
-                <div className="w-full flex justify-center pt-6 pb-9">
-                    <div className="join">
-                        {
-                            isPreBtnClickable ? (
-                                <Link className="join-item btn btn-neutral" to={prevPageUrl} onClick={() => smoothScrollToTop()}>«</Link>
-                            ) : (
-                                <button className="join-item btn btn-neutral btn-disabled">«</button>
+            ) : (
+                <section className="pk-tracks">
+                    {loading ? (
+                        <>
+                            <SkeletonSearchEpisodeView />
+                            <SkeletonSearchEpisodeView />
+                            <SkeletonSearchEpisodeView />
+                        </>
+                    ) : searchResults.length > 0 ? (
+                        searchResults.map((item: FeedItem) => {
+                            return (
+                                <EpisodeCard key={item.Id} data={{
+                                    itemId: item.GUID,
+                                    channelId: item.ChannelId,
+                                    title: item.HighlightTitle,
+                                    description: item.TextDescription,
+                                    image: item.ImageUrl,
+                                    fallbackImages: [item.ChannelImageUrl],
+                                    link: item.Link,
+                                    rssLink: item.FeedLink,
+                                    channelName: item.HighlightChannelTitle,
+                                    authorName: item.Author,
+                                    pubDate: item.PubDate,
+                                    audioLength: item.Duration,
+                                    audioSrc: item.EnclosureUrl,
+                                    showExcludeBtn: true
+                                }}
+                                    onExcludeModalBtnClick={showExcludeDialog}
+                                    onPlay={() => {
+                                        nextQueuePageRef.current = page + 1
+                                        playEpisode(feedItemToQueueItem(item), {
+                                            items: queueItems,
+                                            sourceTitle,
+                                            sourceKey,
+                                            hasMore: page < totalPage,
+                                            loadMore: loadMoreForQueue,
+                                        })
+                                    }}
+                                />
                             )
-                        }
-                        <button className="join-item btn btn-neutral">Page {page}</button>
-                        {
-                            isNextBtnClickable ? (
-                                <Link className="join-item btn btn-neutral" to={nextPageUrl} onClick={() => smoothScrollToTop()}>»</Link>
-                            ) : (
-                                <button className="join-item btn btn-neutral btn-disabled">»</button>
-                            )
-                        }
-                    </div>
-                </div>
-                <AddExcludeFeedIdDialog ref={addExcludeFeedIdDialogRef} />
-                <SubscribeKeywrodDialog ref={subscribeSearchKeywordDialogRef} />
-            </Header>
-            <Footer />
-        </div>
+                        })
+                    ) : (
+                        <div className="pk-empty">No episodes found for this keyword.</div>
+                    )}
+                </section>
+            )}
+
+            {!blockedQuery && (
+                <Pagination page={page} totalPage={totalPage} buildUrl={buildPageUrl} />
+            )}
+
+            <AddExcludeFeedIdDialog ref={addExcludeFeedIdDialogRef} />
+            <SubscribeKeywrodDialog ref={subscribeSearchKeywordDialogRef} />
+        </Header>
     )
-}
-
-const getTargetPageUrl = (keyword: string, currentPage: number, searchResultTotalPage: number, target: Page, entity: string, country: string, excludeFeedId: string): string => {
-    let targetPageNum = 0;
-
-    if (target == Page.NextPage) {
-        targetPageNum = currentPage >= searchResultTotalPage ? currentPage : currentPage + 1
-    } else {
-        targetPageNum = currentPage > 1 ? currentPage - 1 : currentPage
-    }
-    return "/search?q=" + keyword + "&page=" + targetPageNum + "&entity=" + entity + "&country=" + country + "&excludeFeedId=" + excludeFeedId
 }

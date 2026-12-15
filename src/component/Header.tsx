@@ -1,8 +1,9 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getUserSessionInfo, isUserLoggedIn, userSignout } from '../libs/User'
 import { syncToServer } from '../libs/User'
 import type { ServerUserInfo } from '../libs/User'
 import { useEffect, useRef, useState } from 'react'
+import Footer from './Footer'
 
 type HeaderProps = {
     title?: string
@@ -11,14 +12,109 @@ type HeaderProps = {
     children?: React.ReactNode
 }
 
-export default function Header(props: HeaderProps) {
+type UserInfo = {
+    userId: string
+    email: string
+    token: string
+    username?: string
+    avatar?: string
+}
 
+const HomeIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.8 8.6L10 3l7.2 5.6V16a1.3 1.3 0 0 1-1.3 1.3H4.1A1.3 1.3 0 0 1 2.8 16z" />
+    </svg>
+)
+
+const SearchIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+        <circle cx="8.9" cy="8.9" r="5.4" />
+        <path d="M12.9 12.9L17 17" />
+    </svg>
+)
+
+const SubscriptionIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 7.8V6.1a1.6 1.6 0 0 1 1.6-1.6h11.8a1.6 1.6 0 0 1 1.6 1.6v7.8a1.6 1.6 0 0 1-1.6 1.6H12" />
+        <path d="M2.5 11.2a6.6 6.6 0 0 1 5.9 5.9" />
+        <path d="M2.5 14.4a3.4 3.4 0 0 1 2.7 2.7" />
+        <path d="M2.6 17.4h.01" />
+    </svg>
+)
+
+const ListenLaterIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2.6" y="4.2" width="14.8" height="11.6" rx="2.2" />
+        <circle cx="7.4" cy="9.2" r="1.7" />
+        <path d="M7.4 10.9h5.4" />
+        <circle cx="12.8" cy="9.2" r="1.7" />
+        <path d="M5.2 15.8l.6-2.2a1.2 1.2 0 0 1 1.2-.9h6a1.2 1.2 0 0 1 1.2.9l.6 2.2" />
+    </svg>
+)
+
+const PlaylistIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M17.2 12.4V4.9" />
+        <path d="M15.2 14.8a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2Z" />
+        <path d="M10 9.7H2.6M13.4 4.9H2.6M10 14.5H2.6" />
+    </svg>
+)
+
+const GuideIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2.9" y="4.4" width="14.2" height="11.2" rx="2.4" />
+        <path d="M8.6 8.2l4 1.8-4 1.8z" />
+    </svg>
+)
+
+const PricingIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M10 2.8l2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7L3.2 7.8l4.7-.7z" />
+    </svg>
+)
+
+const ProfileIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="10" cy="6.7" r="3.3" />
+        <path d="M3.9 16.6a6.3 6.3 0 0 1 12.2 0" />
+    </svg>
+)
+
+const LogOutIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7.6 17.3H4.7A1.7 1.7 0 0 1 3 15.6V4.4a1.7 1.7 0 0 1 1.7-1.7h2.9" />
+        <path d="M11.5 5.9L15.6 10l-4.1 4.1" />
+        <path d="M15.6 10H6.2" />
+    </svg>
+)
+
+const MenuIcon = () => (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+        <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+    </svg>
+)
+
+const CloseIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" />
+    </svg>
+)
+
+const ChevronRightIcon = () => (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 3.5L10.5 8 6 12.5" />
+    </svg>
+)
+
+export default function Header(props: HeaderProps) {
     const navigate = useNavigate()
-    const [searchInputVal, setSearchInputVal] = useState('');
-    const [inputPlaceholderVal, setSearchPlaceholderVal] = useState('');
-    const [headerTitle, setHeaderTitle] = useState('Porkast')
-    const [isLogin, setIsLogin] = useState(false);
-    const [userInfo, setUserInfo] = useState<{ userId: string; email: string; token: string; username?: string; avatar?: string }>();
+    const location = useLocation()
+    const [searchInputVal, setSearchInputVal] = useState('')
+    const [inputPlaceholderVal, setSearchPlaceholderVal] = useState('Search')
+    const [headerTitle, setHeaderTitle] = useState('')
+    const [isLogin, setIsLogin] = useState(false)
+    const [userInfo, setUserInfo] = useState<UserInfo>()
+    const [drawerOpen, setDrawerOpen] = useState(false)
 
     useEffect(() => {
         const checkUserLogin = async () => {
@@ -32,23 +128,24 @@ export default function Header(props: HeaderProps) {
                     email: info?.email,
                     nickname: info?.username,
                     avatar: info?.avatar,
-                    token: info?.token
+                    token: info?.token,
                 }
                 syncToServer(serverUserInfo)
             }
         }
-
         checkUserLogin()
     }, [])
 
-
     const showSearchModal = () => {
-        const dialog = document.getElementById('search_modal') as HTMLDialogElement;
+        setDrawerOpen(false)
+        const dialog = document.getElementById('search_modal') as HTMLDialogElement | null
         if (dialog) {
-            dialog.open = true;
+            dialog.open = true
         }
-        const searchInput = document.getElementById("search_input") as HTMLInputElement;
-        searchInput.focus();
+        requestAnimationFrame(() => {
+            const searchInput = document.getElementById('search_input') as HTMLInputElement | null
+            searchInput?.focus()
+        })
     }
 
     const onSearchInputChanged = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,9 +153,9 @@ export default function Header(props: HeaderProps) {
     }
 
     const onSearchButtonClicked = () => {
-        const dialog = document.getElementById('search_modal') as HTMLDialogElement;
+        const dialog = document.getElementById('search_modal') as HTMLDialogElement | null
         if (dialog) {
-            dialog.open = false;
+            dialog.open = false
         }
         const typed = searchInputVal.trim()
         // Fall back to the keyword the header was opened with when nothing is typed
@@ -84,6 +181,8 @@ export default function Header(props: HeaderProps) {
     const handleLogout = async () => {
         await userSignout()
         setIsLogin(false)
+        setUserInfo(undefined)
+        setDrawerOpen(false)
         navigate('/')
     }
 
@@ -91,7 +190,7 @@ export default function Header(props: HeaderProps) {
         if (props.keyword && props.keyword.length > 0) {
             setSearchInputVal(props.keyword)
         } else {
-            setSearchPlaceholderVal("Search")
+            setSearchPlaceholderVal('Search')
         }
         if (props.title && props.title.length > 0) {
             setHeaderTitle(props.title)
@@ -100,8 +199,8 @@ export default function Header(props: HeaderProps) {
 
     useEffect(() => {
         const getUserInfo = async () => {
-            const userInfo = await getUserSessionInfo()
-            setUserInfo(userInfo)
+            const info = await getUserSessionInfo()
+            setUserInfo(info)
         }
         getUserInfo()
     }, [])
@@ -112,187 +211,222 @@ export default function Header(props: HeaderProps) {
         return () => window.removeEventListener('keydown', listener)
     }, [])
 
+    useEffect(() => {
+        setDrawerOpen(false)
+    }, [location.pathname])
+
+    const userId = userInfo?.userId || ''
+    const displayName = isLogin
+        ? (userInfo?.username || userInfo?.email?.split('@')[0] || 'Listener')
+        : 'Guest'
+    const displaySub = isLogin ? (userInfo?.email || 'Signed in') : 'Sign in to sync'
+    const accountInitial = (displayName || 'P').trim().charAt(0).toUpperCase()
+    const personal = (path: string) => (isLogin && userId ? `${path}/${userId}` : '/signin')
+
+    const isActive = (prefix: string, exact = false) => {
+        if (exact) return location.pathname === prefix
+        return location.pathname === prefix || location.pathname.startsWith(prefix + '/')
+    }
+
+    const navItems: Array<{
+        key: string
+        label: string
+        icon: React.ReactNode
+        to?: string
+        onClick?: () => void
+        active?: boolean
+        badge?: string
+    }> = [
+        { key: 'home', label: 'Home', icon: <HomeIcon />, to: '/', active: isActive('/', true) },
+        { key: 'search', label: 'Search', icon: <SearchIcon />, onClick: showSearchModal, active: isActive('/search') },
+        { key: 'subscription', label: 'Subscription', icon: <SubscriptionIcon />, to: personal('/subscription'), active: isActive('/subscription') },
+        { key: 'listenlater', label: 'Listen Later', icon: <ListenLaterIcon />, to: personal('/listenlater'), active: isActive('/listenlater') },
+        { key: 'playlist', label: 'Playlist', icon: <PlaylistIcon />, to: personal('/playlist'), active: isActive('/playlist') },
+        { key: 'pricing', label: 'Pricing', icon: <PricingIcon />, to: '/pricing', active: isActive('/pricing') },
+        { key: 'guide', label: 'Guide', icon: <GuideIcon />, to: '/guide/apple-podcast', active: isActive('/guide') },
+    ]
+
+    const renderNav = (mobile = false) => (
+        <ul className="pk-rail-nav">
+            {navItems.map((item) => {
+                const className = `pk-rail-item ${item.active ? 'is-active' : ''}`
+                if (item.to) {
+                    return (
+                        <li key={item.key}>
+                            <Link to={item.to} className={className} onClick={() => mobile && setDrawerOpen(false)}>
+                                {item.icon}
+                                <span className="pk-lbl">{item.label}</span>
+                            </Link>
+                        </li>
+                    )
+                }
+                return (
+                    <li key={item.key}>
+                        <button type="button" className={className} onClick={item.onClick}>
+                            {item.icon}
+                            <span className="pk-lbl">{item.label}</span>
+                        </button>
+                    </li>
+                )
+            })}
+        </ul>
+    )
+
+    const renderAccount = () => (
+        <Link to={isLogin ? '/profile' : '/signin'} className="pk-acct" onClick={() => setDrawerOpen(false)}>
+            <span className="pk-acct-av">
+                {userInfo?.avatar ? (
+                    <img src={userInfo.avatar} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                    accountInitial
+                )}
+            </span>
+            <span className="pk-acct-txt">
+                <span className="pk-acct-name">{displayName}</span>
+                <span className="pk-acct-sub">{displaySub}</span>
+            </span>
+            <ChevronRightIcon />
+        </Link>
+    )
+
     return (
         <>
-            <div className="drawer md:p-9 pt-2 block">
-                <input id="header-drawer" type="checkbox" className="drawer-toggle" />
-                <div className="drawer-content flex flex-col">
-                    <div className="fixed top-4 left-4 right-4 z-40">
-                        <div className="w-full navbar bg-base-200 rounded-box">
-                            <div className="flex-none lg:hidden">
-                                <label htmlFor="header-drawer" aria-label="open sidebar" className="btn btn-square btn-ghost">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="inline-block w-6 h-6 stroke-current"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                                </label>
-                            </div>
-                            <div className="flex-1 md:px-2 md:mx-2 flex items-center gap-2">
-                                <Link className="hidden lg:block" to={"/"}><img className="w-16" src="/porkast-logo.png" alt="logo" /></Link>
-                                <div className="md:text-2xl font-bold">{headerTitle}</div>
-                            </div>
-                            <div className="flex-none lg:hidden">
-                                <button className="btn btn-xs sm:btn-sm md:btn-md btn-active btn-primary mr-4" onClick={showSearchModal}>Search</button>
-                            </div>
-                            <div className="flex-none hidden lg:block">
-                                <ul className="menu menu-horizontal items-center">
-                                    <li><Link to={`/subscription/${userInfo?.userId || ''}`} className="text-xl btn btn-ghost">Subscription</Link></li>
-                                    <li><Link to={`/listenlater/${userInfo?.userId || ''}`} className="text-xl btn btn-ghost">Listen Later</Link></li>
-                                    <li><Link to={`/playlist/${userInfo?.userId || ''}`} className="text-xl btn btn-ghost">Playlist</Link></li>
-                                    <li><Link to="/pricing" className="text-xl btn btn-ghost">Pricing</Link></li>
-                                    {
-                                        props.hideSearchBtn ? (
-                                            <></>
-                                        ) : (
-                                            <li><a className="text-base btn btn-primary mr-2 ml-2" onClick={showSearchModal}>Search</a></li>
-                                        )
-                                    }
-                                    {
-                                        isLogin ? (
-                                            <div className="dropdown dropdown-end">
-                                                <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
-                                                    <button className="btn btn-square btn-ghost">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="inline-block w-5 h-5 stroke-current"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"></path></svg>
-                                                    </button>
-                                                </label>
-                                                <ul tabIndex={0} className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-200 rounded-box w-52">
-                                                    <li><Link to="/profile" className="text-base">Profile</Link></li>
-                                                    <li><Link to="/guide/apple-podcast" className="text-base">Subscribe Guide</Link></li>
-                                                    <li><Link to="/content-policy" className="text-base">Content Policy</Link></li>
-                                                    <li><Link to="/privacy" className="text-base">Privacy Policy</Link></li>
-                                                    <li><Link to="/terms" className="text-base">Terms of Service</Link></li>
-                                                    <li onClick={handleLogout}>
-                                                        <a className="text-base font-bold w-48">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
-                                                            <div className="">
-                                                                <div>Sign Out</div>
-                                                                <div className="text-sm text-gray-500 w-36 truncate">{userInfo?.email}</div>
-                                                            </div>
-                                                        </a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        ) : <>
-                                                    <li><Link to="/guide/apple-podcast" className="text-base btn btn-ghost">Guide</Link></li>
-                                                    <li><Link to="/content-policy" className="text-base btn btn-ghost">Content Policy</Link></li>
-                                                    <li><Link to="/privacy" className="text-base btn btn-ghost">Privacy</Link></li>
-                                                    <li><Link to="/terms" className="text-base btn btn-ghost">Terms</Link></li>
-                                                    <li><Link className="text-base btn btn-primary" to={"/signin"}>Sign In</Link></li>
-                                                </>
-                                    }
-                                </ul>
-                            </div>
-                        </div>
+            <div className="pk-shell">
+                {/* ================= LEFT RAIL (desktop) ================= */}
+                <aside className="pk-rail">
+                    <div className="pk-brand">
+                        <Link to="/" className="pk-wordmark" aria-label="Porkast home">
+                            Porkast<span className="pk-wordmark-dot" aria-hidden="true" />
+                        </Link>
+                        <Link to="/pricing" className="pk-rail-collapse" aria-label="Porkast Plus" title="Porkast Plus">
+                            <PricingIcon />
+                        </Link>
                     </div>
-                    <div className="pt-20">{props.children}</div>
-                    <dialog id="search_modal" className="modal">
-                        <div className="modal-box border-t-4 border-b-4 border-primary">
-                            <label className="label mb-4">
-                                <span className="label-text">Explore Podcast</span>
-                            </label>
-                            <div className="flex justify-end w-full mb-4">
-                                <div className="relative w-full">
-                                    <input id="search_input" type="text" placeholder={inputPlaceholderVal} value={searchInputVal} className="w-full px-4 py-2 rounded-lg input input-bordered" onChange={onSearchInputChanged} />
-                                    <form id="search_form" method="dialog">
-                                        <button id="search_button" type="submit" className="absolute right-0 top-0 mt-2 mr-4" onClick={onSearchButtonClicked}>
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="inline-block w-5 h-5 stroke-current"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.873-4.873"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.618 10.382a5.5 5.5 0 11-7.778 0 5.5 5.5 0 017.778 0z"></path></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                        <form method="dialog" className="modal-backdrop">
-                            <button>close</button>
-                        </form>
-                    </dialog>
-                </div>
-                <div className="drawer-side z-50">
-                    <label htmlFor="header-drawer" aria-label="close sidebar" className="drawer-overlay"></label>
-                    <ul className="menu p-4 w-80 min-h-full bg-base-200 relative">
-                        <div className="w-full">
-                            <Link to={'/'} className="text-base font-bold w-full flex justify-start items-center">
-                                <img className="w-16 -ml-1 mb-4 mt-4" src="/porkast-logo.png" alt="logo" />
-                                <div className="text-2xl font-bold">Porkast</div>
-                            </Link>
-                        </div>
+
+                    {renderAccount()}
+                    {renderNav(false)}
+
+                    <div className="pk-promo">
+                        <h3>Porkast Plus</h3>
+                        <p>More keyword subscriptions, real-time updates and priority crawling.</p>
+                        <Link to="/pricing" className="pk-promo-btn">Upgrade</Link>
+                    </div>
+
+                    <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
                         <li>
-                            <Link to={'/listenlater/' + userInfo?.userId} className="text-base font-bold">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-cassette-tape"><rect width="20" height="16" x="2" y="4" rx="2" /><circle cx="8" cy="10" r="2" /><path d="M8 12h8" /><circle cx="16" cy="10" r="2" /><path d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3" /></svg>
-                                Listen Later
+                            <Link to={isLogin ? '/profile' : '/signin'} className={`pk-rail-item ${isActive('/profile') ? 'is-active' : ''}`}>
+                                <ProfileIcon />
+                                <span className="pk-lbl">{isLogin ? 'Profile' : 'Sign In'}</span>
                             </Link>
                         </li>
-                        <li>
-                            <Link to={'/playlist/' + userInfo?.userId} className="text-base font-bold">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-list-music"><path d="M21 15V6" /><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path d="M12 12H3" /><path d="M16 6H3" /><path d="M12 18H3" /></svg>
-                                Playlist
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to={`/subscription/${userInfo?.userId || ''}`} className="text-base font-bold">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-cast"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" /><path d="M2 12a9 9 0 0 1 8 8" /><path d="M2 16a5 5 0 0 1 4 4" /><line x1="2" x2="2.01" y1="20" y2="20" /></svg>
-                                Subscription
-                            </Link>
-                        </li>
-                        {
-                            isLogin ? (
-                                <li>
-                                    <Link to="/profile" className="text-base font-bold">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-round"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></svg>
-                                        Profile
-                                    </Link>
-                                </li>
-                            ) : (
-                                <li>
-                                    <Link className="text-base font-bold" to={"/signin"}>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-log-in"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><polyline points="10 17 15 12 10 7" /><line x1="15" x2="3" y1="12" y2="12" /></svg>
-                                        Sign In</Link>
-                                </li>
-                            )
-                        }
-                        <div className="absolute bottom-6 w-72">
+                        {isLogin ? (
                             <li>
-                                <Link to="/pricing" className="text-base font-bold">
-                                    Pricing
-                                </Link>
+                                <button type="button" className="pk-rail-item" onClick={handleLogout}>
+                                    <LogOutIcon />
+                                    <span className="pk-lbl">Sign Out</span>
+                                </button>
                             </li>
-                            <li>
-                                <Link to="/guide/apple-podcast" className="text-base font-bold">
-                                    Subscribe Guide
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/content-policy" className="text-base font-bold">
-                                    Content Policy
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/privacy" className="text-base font-bold">
-                                    Privacy Policy
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/terms" className="text-base font-bold">
-                                    Terms of Service
-                                </Link>
-                            </li>
-                            {
-                                isLogin ? (
-                                    <li onClick={handleLogout}>
-                                        <a className="text-base font-bold">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
-                                            <div className="">
-                                                <div>
-                                                    Sign Out
-                                                </div>
-                                                <div className="text-sm text-gray-500 max-w-xs overflow-hidden">{userInfo?.email}</div>
-                                            </div>
-                                        </a>
-                                    </li>
-                                ) : (
-                                    <></>
-                                )
-                            }
-                        </div>
+                        ) : null}
                     </ul>
+                </aside>
+
+                {/* ================= MAIN COLUMN ================= */}
+                <div className="pk-main-col">
+                    <header className="pk-mobilebar">
+                        <button
+                            type="button"
+                            className="pk-mobile-iconbtn"
+                            aria-label="Open navigation"
+                            onClick={() => setDrawerOpen(true)}
+                        >
+                            <MenuIcon />
+                        </button>
+                        <Link to="/" className="pk-wordmark" aria-label="Porkast home">
+                            Porkast<span className="pk-wordmark-dot" aria-hidden="true" />
+                        </Link>
+                        <span className="pk-mobilebar-title">{headerTitle}</span>
+                        <button type="button" className="pk-mobile-iconbtn" aria-label="Search" onClick={showSearchModal}>
+                            <SearchIcon />
+                        </button>
+                    </header>
+
+                    <main className="pk-content">{props.children}</main>
+                    <Footer />
                 </div>
             </div>
+
+            {/* ================= MOBILE DRAWER ================= */}
+            {drawerOpen ? (
+                <>
+                    <div className="pk-drawer-overlay" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+                    <aside className="pk-drawer" aria-label="Navigation">
+                        <div className="pk-brand" style={{ justifyContent: 'space-between' }}>
+                            <Link to="/" className="pk-wordmark" onClick={() => setDrawerOpen(false)}>
+                                Porkast<span className="pk-wordmark-dot" aria-hidden="true" />
+                            </Link>
+                            <button
+                                type="button"
+                                className="pk-rail-collapse"
+                                aria-label="Close navigation"
+                                onClick={() => setDrawerOpen(false)}
+                            >
+                                <CloseIcon />
+                            </button>
+                        </div>
+                        {renderAccount()}
+                        {renderNav(true)}
+                        <div className="pk-promo">
+                            <h3>Porkast Plus</h3>
+                            <p>More keyword subscriptions, real-time updates and priority crawling.</p>
+                            <Link to="/pricing" className="pk-promo-btn" onClick={() => setDrawerOpen(false)}>Upgrade</Link>
+                        </div>
+                        <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
+                            <li>
+                                <Link to={isLogin ? '/profile' : '/signin'} className="pk-rail-item" onClick={() => setDrawerOpen(false)}>
+                                    <ProfileIcon />
+                                    <span className="pk-lbl">{isLogin ? 'Profile' : 'Sign In'}</span>
+                                </Link>
+                            </li>
+                            {isLogin ? (
+                                <li>
+                                    <button type="button" className="pk-rail-item" onClick={handleLogout}>
+                                        <LogOutIcon />
+                                        <span className="pk-lbl">Sign Out</span>
+                                    </button>
+                                </li>
+                            ) : null}
+                        </ul>
+                    </aside>
+                </>
+            ) : null}
+
+            {/* ================= SEARCH MODAL ================= */}
+            <dialog id="search_modal" className="modal">
+                <div className="modal-box border border-[var(--pk-hairline-2)] bg-[#17120f]">
+                    <div className="pk-eyebrow mb-4">
+                        <span className="pk-eyebrow-dot" aria-hidden="true" />
+                        Explore Podcast
+                    </div>
+                    <div className="pk-searchbar">
+                        <input
+                            id="search_input"
+                            type="text"
+                            placeholder={inputPlaceholderVal}
+                            value={searchInputVal}
+                            onChange={onSearchInputChanged}
+                        />
+                        <form id="search_form" method="dialog" onSubmit={(e) => { e.preventDefault(); onSearchButtonClicked() }}>
+                            <button id="search_button" type="submit" className="pk-pill">
+                                <SearchIcon />
+                                Search
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <form method="dialog" className="modal-backdrop">
+                    <button>close</button>
+                </form>
+            </dialog>
         </>
     )
 }

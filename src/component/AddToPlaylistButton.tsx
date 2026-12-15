@@ -8,9 +8,14 @@ type AddToPlaylistButtonProps = {
     channelId: string;
 }
 
+const ListPlusIcon = () => (
+    <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 5.4h8.4M3 9h6M3 12.6h4.4" />
+        <path d="M13.4 8.2v5.2M10.8 10.8h5.2" />
+    </svg>
+)
 
 export default function AddToPlaylistButton(props: AddToPlaylistButtonProps) {
-
     const { itemTitle: feedTitle, itemId, channelId } = props
     const [currentUserId, setCurrentUserId] = useState('')
     const appContext = useAppContext()
@@ -30,11 +35,14 @@ export default function AddToPlaylistButton(props: AddToPlaylistButtonProps) {
     }, [itemId, channelId])
 
     return (
-        <>
-            <button className="btn btn-neutral mr-2 btn-sm flex items-center rounded-lg" onClick={onAddToPlaylistBtnClick}>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
-                <span className="font-bold text-xs md:display">Add to</span>
-            </button>
-        </>
+        <button
+            type="button"
+            className="pk-icon-btn"
+            aria-label="Add to playlist"
+            title="Add to playlist"
+            onClick={onAddToPlaylistBtnClick}
+        >
+            <ListPlusIcon />
+        </button>
     )
 }

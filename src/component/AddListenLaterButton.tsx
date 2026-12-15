@@ -10,25 +10,31 @@ type AddListenLaterButtonProps = {
     channelId: string;
 }
 
-export default function AddListenLaterButton(props: AddListenLaterButtonProps) {
+const ClockPlusIcon = () => (
+    <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="8" cy="9.2" r="5.6" />
+        <path d="M8 6.2v3l2 1.3" />
+        <path d="M14.4 4.4v3.4M12.7 6.1h3.4" />
+    </svg>
+)
 
+export default function AddListenLaterButton(props: AddListenLaterButtonProps) {
     const { userId, itemId, channelId } = props
     const [currentUserId, setCurrentUserId] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const appContext = useAppContext()
+
     useEffect(() => {
         const getUserInfo = async () => {
-            const usefInfo = await getUserSessionInfo()
+            const userInfo = await getUserSessionInfo()
             if (userId) {
                 setCurrentUserId(userId)
             } else {
-                setCurrentUserId(usefInfo.userId)
+                setCurrentUserId(userInfo.userId)
             }
         }
         getUserInfo()
     }, [userId, itemId, channelId])
-
-
 
     const onAddListenLaterBtnClick = async () => {
         if (isLoading) {
@@ -37,6 +43,7 @@ export default function AddListenLaterButton(props: AddListenLaterButtonProps) {
         setIsLoading(true)
         if (currentUserId == '') {
             appContext.showMsgAlert('Please login first', MsgAlertType.FAILED)
+            setIsLoading(false)
             return
         }
 
@@ -52,20 +59,20 @@ export default function AddListenLaterButton(props: AddListenLaterButtonProps) {
     }
 
     return (
-        <>
-            <button className="btn btn-neutral btn-sm flex items-center rounded-lg mr-2" onClick={onAddListenLaterBtnClick}>
-                {
-                    isLoading ? (
-                        <span className="loading loading-spinner loading-sm"></span>
-                    ) : (
-                        <svg className="w-4 h-4 fill-accent-content" viewBox="0 0 24 24">
-                            <path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8z" />
-                            <path fill="currentColor" d="M13 7h-2v6l4.2 2.5.8-1.2-3.5-2.1z" />
-                        </svg>
-                    )
-                }
-                <span className="font-bold text-xs md:display">Listen Later</span>
-            </button>
-        </>
+        <button
+            type="button"
+            className="pk-icon-btn"
+            aria-label="Add to Listen Later"
+            title="Listen Later"
+            onClick={onAddListenLaterBtnClick}
+        >
+            {
+                isLoading ? (
+                    <span className="loading loading-spinner loading-xs"></span>
+                ) : (
+                    <ClockPlusIcon />
+                )
+            }
+        </button>
     )
 }

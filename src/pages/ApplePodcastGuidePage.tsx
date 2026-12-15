@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { useAppContext } from '../component/AppContext'
 import Header from '../component/Header'
-import Footer from '../component/Footer'
 import ApplePodcastMockup, { type GuideStep, type GuideLang } from '../component/ApplePodcastMockup'
 import { MsgAlertType } from '../component/MsgAlert'
 
@@ -66,8 +65,8 @@ function GuideContent() {
   ]
 
   return (
-    <div className="w-full flex justify-center min-h-screen">
-      <div className="w-full max-w-6xl px-4 py-8 md:py-12">
+    <div className="w-full">
+      <div className="w-full max-w-6xl pb-10">
         
         {/* Top Header Card */}
         <div className="bg-base-200/80 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-lg border border-base-300 mb-8">
@@ -399,11 +398,8 @@ function GuideContent() {
 
 export default function ApplePodcastGuidePage() {
   return (
-    <>
-      <Header title="Porkast Guide">
-        <GuideContent />
-      </Header>
-      <Footer />
-    </>
+    <Header title="Porkast Guide">
+      <GuideContent />
+    </Header>
   )
 }

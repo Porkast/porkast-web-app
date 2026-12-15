@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import Header from '../component/Header'
-import Footer from '../component/Footer'
 
 type Lang = 'en' | 'zh'
 
@@ -187,11 +186,9 @@ export default function PrivacyPage() {
     const t = content[lang]
 
     return (
-        <>
-            <Header hideSearchBtn={true}>
-                <div className="w-full flex justify-center min-h-screen">
-                    <div className="w-full max-w-3xl pt-24 px-6 pb-12">
-                        <div className="bg-base-200 p-8 rounded-xl shadow-lg">
+        <Header hideSearchBtn={true}>
+            <div className="mx-auto w-full" style={{ maxWidth: 860 }}>
+                <div className="pk-panel pk-form-panel">
                             <div className="flex justify-end mb-6">
                                 <div className="join">
                                     <button
@@ -209,22 +206,20 @@ export default function PrivacyPage() {
                                 </div>
                             </div>
 
-                            <h1 className="text-2xl font-bold mb-2">{t.title}</h1>
-                            <p className="text-sm text-base-content/60 mb-8">{t.lastUpdated}</p>
+                            <div className="pk-eyebrow mb-3"><span className="pk-eyebrow-dot" aria-hidden="true" />Porkast</div>
+                            <h1 className="text-[32px] leading-tight mb-2" style={{ fontFamily: 'var(--pk-serif)' }}>{t.title}</h1>
+                            <p className="text-sm text-[var(--pk-ink-3)] mb-8">{t.lastUpdated}</p>
 
                             {t.sections.map((section, i) => (
                                 <div key={i} className="mb-6">
-                                    <h2 className="text-lg font-semibold mb-2">{section.heading}</h2>
+                                    <h2 className="text-[18px] font-semibold mb-2 mt-7 text-[var(--pk-ink-1)]">{section.heading}</h2>
                                     {section.paragraphs.map((p, j) => (
-                                        <p key={j} className="text-base text-base-content/80 mb-1">{p}</p>
+                                        <p key={j} className="text-[14.5px] leading-relaxed text-[var(--pk-ink-2)] mb-1.5">{p}</p>
                                     ))}
                                 </div>
                             ))}
-                        </div>
-                    </div>
                 </div>
-            </Header>
-            <Footer />
-        </>
+            </div>
+        </Header>
     )
 }

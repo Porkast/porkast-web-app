@@ -1,14 +1,15 @@
-import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppContext } from '../../component/AppContext'
 import EpisodeCard from '../../component/EpisodeCard'
-import Footer from '../../component/Footer'
 import Header from '../../component/Header'
-import { AvatarImage } from '../../component/PorkastImage'
+import PageHero from '../../component/Hero'
+import Pagination from '../../component/Pagination'
+import CollectionPlayButton from '../../component/CollectionPlayButton'
 import { SharePlaylistBtn } from '../../component/Share'
 import { getTempNickname, getUserInfoFromServer, getUserSessionInfo } from '../../libs/User'
 import { getPlaylistInfoById, getPlaylistItemListByUserId } from '../../libs/Playlist'
-import { smoothScrollToTop } from '../../libs/Common'
+import { parseHtmlStrinText } from '../../libs/Common'
 import type { FeedItem } from '../../types/feed_item'
 import type { UserPlaylistDto } from '../../types/playlist'
 import Loading from '../../component/Loading'
@@ -49,7 +50,9 @@ export default function PlaylistDetailPage() {
                 setIsMyPage(true)
             }
             if (userResp.code === 0 && userResp.data) {
-                setNickname(getTempNickname(userResp.data))
+                setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+            } else {
+                setNickname(userId || 'Listener')
             }
             if (plResp.code === 0 && plResp.data) {
                 setPlaylistInfo(plResp.data)
@@ -66,8 +69,6 @@ export default function PlaylistDetailPage() {
     }, [userId, playlistId, page])
 
     const totalPageCalc = Math.max(1, Math.ceil(totalCount / 10))
-    const prevPage = page > 1 ? page - 1 : 1
-    const nextPage = page < totalPageCalc ? page + 1 : page
 
     const sourceTitle = playlistInfo?.PlaylistName || 'Playlist'
     const sourceKey = `playlist:${userId}:${playlistId}:${page}`
@@ -101,87 +102,80 @@ export default function PlaylistDetailPage() {
 
     if (loading) return <Loading />
 
-    return (
-        <>
-            <div>
-                <Header title="Playlist">
-                    <div className="w-full flex justify-center mb-9 min-h-screen">
-                        <div className='w-full max-w-2xl pl-6 pr-6'>
-                            <div className="w-full mb-10">
-                                <div className="flex justify-start mt-4">
-                                    <AvatarImage className="w-28 shrink-0" displayName={nickname} />
-                                    <div className="ml-3 min-w-0 flex-1">
-                                        <div className="md:text-2xl text-xl font-bold break-words">{playlistInfo?.PlaylistName}</div>
-                                        <div className="text-sm font-medium text-gray-500 mt-2 break-words">By {nickname}</div>
-                                        <div className="mt-4 -ml-2 flex justify-start">
-                                            <SharePlaylistBtn userId={resolvedOwnerId} playlistId={playlistId!} />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="mt-4 text-sm text-gray-500 break-words">{nickname}@Porkast</div>
-                            </div>
-                            <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} results</div>
+    const descriptionText = parseHtmlStrinText(playlistInfo?.Description || '').trim()
+    const firstItem = itemList[0]
+    const playlistTitle = playlistInfo?.PlaylistName || 'Playlist'
 
-                            {
-                                itemList && itemList.length > 0 ? (
-                                    itemList.map((item, index) => {
-                                        return (
-                                            <EpisodeCard key={index} data={{
-                                                itemId: item.GUID,
-                                                channelId: item.FeedId,
-                                                title: item.Title,
-                                                description: item.Description,
-                                                image: item.ImageUrl,
-                                                fallbackImages: [item.ChannelImageUrl],
-                                                link: item.Link,
-                                                rssLink: item.FeedLink,
-                                                channelName: item.ChannelTitle,
-                                                authorName: "",
-                                                pubDate: item.PubDate,
-                                                audioLength: item.Duration,
-                                                audioSrc: item.EnclosureUrl,
-                                                hideAddToPlaylistBtn: isMyPage,
-                                                hideListenLaterBtn: isMyPage
-                                            }}
-                                                onPlay={() => {
-                                                    nextQueuePageRef.current = page + 1
-                                                    playEpisode(feedItemToQueueItem(item), {
-                                                        items: queueItems,
-                                                        sourceTitle,
-                                                        sourceKey,
-                                                        hasMore: page < totalPageCalc,
-                                                        loadMore: loadMoreForQueue,
-                                                    })
-                                                }}
-                                            />
-                                        )
+    return (
+        <Header title="Playlist">
+            <PageHero
+                coverImage={firstItem?.ImageUrl}
+                coverFallbacks={[firstItem?.ChannelImageUrl]}
+                coverTag="Playlist"
+                coverMono={playlistTitle.trim().charAt(0).toUpperCase() || 'P'}
+                title={playlistTitle}
+                subtitle={descriptionText || undefined}
+                bylineAvatar={{ name: nickname }}
+                bylineName={<span>By {nickname}</span>}
+                meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
+                actions={
+                    <>
+                        <CollectionPlayButton
+                            items={queueItems}
+                            sourceTitle={sourceTitle}
+                            sourceKey={sourceKey}
+                            hasMore={page < totalPageCalc}
+                            loadMore={loadMoreForQueue}
+                        />
+                        <SharePlaylistBtn userId={resolvedOwnerId} playlistId={playlistId!} />
+                    </>
+                }
+            />
+
+            <section className="pk-tracks">
+                {itemList && itemList.length > 0 ? (
+                    itemList.map((item, index) => {
+                        return (
+                            <EpisodeCard key={index} data={{
+                                itemId: item.GUID,
+                                channelId: item.FeedId,
+                                title: item.Title,
+                                description: item.Description,
+                                image: item.ImageUrl,
+                                fallbackImages: [item.ChannelImageUrl],
+                                link: item.Link,
+                                rssLink: item.FeedLink,
+                                channelName: item.ChannelTitle,
+                                authorName: "",
+                                pubDate: item.PubDate,
+                                audioLength: item.Duration,
+                                audioSrc: item.EnclosureUrl,
+                                hideAddToPlaylistBtn: isMyPage,
+                                hideListenLaterBtn: isMyPage
+                            }}
+                                onPlay={() => {
+                                    nextQueuePageRef.current = page + 1
+                                    playEpisode(feedItemToQueueItem(item), {
+                                        items: queueItems,
+                                        sourceTitle,
+                                        sourceKey,
+                                        hasMore: page < totalPageCalc,
+                                        loadMore: loadMoreForQueue,
                                     })
-                                ) : null
-                            }
-                            <div className="w-full flex justify-center pt-6 pb-9">
-                                <div className="join">
-                                    {
-                                        page > 1 ? (
-                                            <Link className="join-item btn btn-neutral" to={`/playlist/${encodeURIComponent(userId || '')}/${encodeURIComponent(playlistId || '')}?page=${prevPage}`} onClick={() => smoothScrollToTop()}>«</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">«</button>
-                                        )
-                                    }
-                                    <button className="join-item btn btn-neutral">Page {page}</button>
-                                    {
-                                        page < totalPageCalc ? (
-                                            <Link className="join-item btn btn-neutral" to={`/playlist/${encodeURIComponent(userId || '')}/${encodeURIComponent(playlistId || '')}?page=${nextPage}`} onClick={() => smoothScrollToTop()}>»</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">»</button>
-                                        )
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </Header>
-                <Footer />
-            </div>
-        </>
+                                }}
+                            />
+                        )
+                    })
+                ) : (
+                    <div className="pk-empty">This playlist is empty.</div>
+                )}
+            </section>
+
+            <Pagination
+                page={page}
+                totalPage={totalPageCalc}
+                buildUrl={(p) => `/playlist/${encodeURIComponent(userId || '')}/${encodeURIComponent(playlistId || '')}?page=${p}`}
+            />
+        </Header>
     )
 }

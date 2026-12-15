@@ -68,8 +68,11 @@ export default function SubscriptionFeedList({ userId, initialItems, initialTota
     }
 
     return (
-        <div className="mt-12">
-            <div className="text-neutral-500 text-sm mb-6 ml-2">{initialTotalCount} episodes</div>
+        <section className="pk-tracks">
+            <div className="pk-track-head">
+                <h2>Latest episodes</h2>
+                <span>{initialTotalCount} episodes</span>
+            </div>
             {
                 items.map((item, index) => {
                     return (
@@ -104,17 +107,17 @@ export default function SubscriptionFeedList({ userId, initialItems, initialTota
             {
                 hasMore && (
                     <div className="flex justify-center pt-6">
-                        <button className="btn btn-neutral" onClick={loadMore} disabled={loading}>
-                            {loading ? <span className="loading loading-spinner loading-sm"></span> : 'Load more'}
+                        <button className="pk-pill pk-pill--muted" onClick={loadMore} disabled={loading}>
+                            {loading ? <span className="loading loading-spinner loading-xs"></span> : 'Load more'}
                         </button>
                     </div>
                 )
             }
             {
                 !hasMore && items.length > 0 && (
-                    <div className="text-center text-neutral-500 text-sm py-6">No more episodes</div>
+                    <div className="text-center text-[12.5px] text-[var(--pk-ink-3)] py-6">No more episodes</div>
                 )
             }
-        </div>
+        </section>
     )
 }

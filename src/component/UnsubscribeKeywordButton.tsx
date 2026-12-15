@@ -5,26 +5,31 @@ type UnsubscribeKeywordButtonProps = {
     keyword: string;
 }
 
-export default function UnsubscribeKeywordButton(props: UnsubscribeKeywordButtonProps) {
+const TrashIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3.4 5.2h11.2M7 5.2V3.9a.9.9 0 0 1 .9-.9h2.2a.9.9 0 0 1 .9.9v1.3" />
+        <path d="M4.9 5.2l.7 8.6a1.4 1.4 0 0 0 1.4 1.3h4a1.4 1.4 0 0 0 1.4-1.3l.7-8.6" />
+    </svg>
+)
 
+export default function UnsubscribeKeywordButton(props: UnsubscribeKeywordButtonProps) {
     const { userId, keyword } = props
     const { isUnsubscribing, unsubscribe } = useUnsubscribeKeyword(userId, keyword)
 
     return (
-        <>
-            <button 
-                className={`btn btn-neutral ml-2 btn-sm flex items-center rounded-lg ${isUnsubscribing ? 'loading' : ''}`} 
-                onClick={unsubscribe}
-                disabled={isUnsubscribing}
-            >
-                {isUnsubscribing ? (
-                    <span className="loading loading-spinner"></span>
-                ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4">
-                        <path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                    </svg>
-                )}
-            </button>
-        </>
+        <button
+            type="button"
+            className="pk-sq-btn"
+            aria-label="Unsubscribe keyword"
+            title="Unsubscribe"
+            onClick={unsubscribe}
+            disabled={isUnsubscribing}
+        >
+            {isUnsubscribing ? (
+                <span className="loading loading-spinner loading-xs"></span>
+            ) : (
+                <TrashIcon />
+            )}
+        </button>
     )
 }

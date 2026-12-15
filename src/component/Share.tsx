@@ -17,13 +17,30 @@ const resolveUserRef = async (userId: string): Promise<string> => {
     return userId
 }
 
+const ShareIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.6 13.8c1.3-4.4 4.2-6.1 8-6.1V4.4L16 8.7l-5.4 4.3v-3.3c-3 0-5.8.9-8 4.1z" />
+    </svg>
+)
+
+const ShareButton = ({ label, onClick }: { label: string; onClick: () => void }) => (
+    <button
+        type="button"
+        className="pk-sq-btn"
+        aria-label={label}
+        title={label}
+        onClick={onClick}
+    >
+        <ShareIcon />
+    </button>
+)
+
 export type SharePlaylistBtnProps = {
     userId: string
     playlistId: string
 }
 
 export const SharePlaylistBtn = (props: SharePlaylistBtnProps) => {
-
     const navigate = useNavigate()
 
     const onShareBtnClick = async () => {
@@ -31,23 +48,14 @@ export const SharePlaylistBtn = (props: SharePlaylistBtnProps) => {
         navigate('/share/playlist/' + props.playlistId + '/' + userRef)
     }
 
-    return (
-        <>
-            <button className="btn btn-neutral ml-2 btn-sm flex items-center rounded-lg" onClick={onShareBtnClick}>
-                <svg className="w-4 h-4" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3141" width="32" height="32"><path d="M736 800c-35.296 0-64-28.704-64-64s28.704-64 64-64 64 28.704 64 64-28.704 64-64 64M288 576c-35.296 0-64-28.704-64-64s28.704-64 64-64 64 28.704 64 64-28.704 64-64 64M736 224c35.296 0 64 28.704 64 64s-28.704 64-64 64-64-28.704-64-64 28.704-64 64-64m0 384a127.776 127.776 0 0 0-115.232 73.28l-204.896-117.056a30.848 30.848 0 0 0-9.696-3.2A127.68 127.68 0 0 0 416 512c0-6.656-0.992-13.088-1.984-19.456 0.608-0.32 1.28-0.416 1.856-0.768l219.616-125.472A127.328 127.328 0 0 0 736 416c70.592 0 128-57.408 128-128s-57.408-128-128-128-128 57.408-128 128c0 6.72 0.992 13.152 1.984 19.616-0.608 0.288-1.28 0.256-1.856 0.608l-219.616 125.472A127.328 127.328 0 0 0 288 384c-70.592 0-128 57.408-128 128s57.408 128 128 128a126.912 126.912 0 0 0 84.544-32.64 31.232 31.232 0 0 0 11.584 12.416l224 128c0.352 0.224 0.736 0.256 1.12 0.448C615.488 812.992 669.6 864 736 864c70.592 0 128-57.408 128-128s-57.408-128-128-128" fill="currentColor" p-id="3142"></path></svg>
-                <span className="font-bold text-xs md:display">Share</span>
-            </button>
-        </>
-    )
+    return <ShareButton label="Share playlist" onClick={onShareBtnClick} />
 }
-
 
 export type SharedListenLaterBtnProps = {
     creatorId: string
 }
 
 export const SharedListenLaterBtn = (props: SharedListenLaterBtnProps) => {
-
     const navigate = useNavigate()
 
     const onShareBtnClick = async () => {
@@ -55,16 +63,8 @@ export const SharedListenLaterBtn = (props: SharedListenLaterBtnProps) => {
         navigate('/share/listenlater/' + userRef)
     }
 
-    return (
-        <>
-            <button className="btn btn-neutral ml-2 btn-sm flex items-center rounded-lg" onClick={onShareBtnClick}>
-                <svg className="w-4 h-4" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3141" width="32" height="32"><path d="M736 800c-35.296 0-64-28.704-64-64s28.704-64 64-64 64 28.704 64 64-28.704 64-64 64M288 576c-35.296 0-64-28.704-64-64s28.704-64 64-64 64 28.704 64 64-28.704 64-64 64M736 224c35.296 0 64 28.704 64 64s-28.704 64-64 64-64-28.704-64-64 28.704-64 64-64m0 384a127.776 127.776 0 0 0-115.232 73.28l-204.896-117.056a30.848 30.848 0 0 0-9.696-3.2A127.68 127.68 0 0 0 416 512c0-6.656-0.992-13.088-1.984-19.456 0.608-0.32 1.28-0.416 1.856-0.768l219.616-125.472A127.328 127.328 0 0 0 736 416c70.592 0 128-57.408 128-128s-57.408-128-128-128-128 57.408-128 128c0 6.72 0.992 13.152 1.984 19.616-0.608 0.288-1.28 0.256-1.856 0.608l-219.616 125.472A127.328 127.328 0 0 0 288 384c-70.592 0-128 57.408-128 128s57.408 128 128 128a126.912 126.912 0 0 0 84.544-32.64 31.232 31.232 0 0 0 11.584 12.416l224 128c0.352 0.224 0.736 0.256 1.12 0.448C615.488 812.992 669.6 864 736 864c70.592 0 128-57.408 128-128s-57.408-128-128-128" fill="currentColor" p-id="3142"></path></svg>
-                <span className="font-bold text-xs md:display">Share</span>
-            </button>
-        </>
-    )
+    return <ShareButton label="Share Listen Later" onClick={onShareBtnClick} />
 }
-
 
 export type ShareSearchSubscriptionBtnProps = {
     userId: string
@@ -72,7 +72,6 @@ export type ShareSearchSubscriptionBtnProps = {
 }
 
 export const ShareSearchSubscriptionBtn = (props: ShareSearchSubscriptionBtnProps) => {
-
     const navigate = useNavigate()
 
     const onShareBtnClick = async () => {
@@ -80,18 +79,10 @@ export const ShareSearchSubscriptionBtn = (props: ShareSearchSubscriptionBtnProp
         navigate('/share/subscription/' + userRef + '/' + props.keyword)
     }
 
-    return (
-        <>
-            <button className="btn btn-neutral ml-2 btn-sm flex items-center rounded-lg" onClick={onShareBtnClick}>
-                <svg className="w-4 h-4" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3141" width="32" height="32"><path d="M736 800c-35.296 0-64-28.704-64-64s28.704-64 64-64 64 28.704 64 64-28.704 64-64 64M288 576c-35.296 0-64-28.704-64-64s28.704-64 64-64 64 28.704 64 64-28.704 64-64 64M736 224c35.296 0 64 28.704 64 64s-28.704 64-64 64-64-28.704-64-64 28.704-64 64-64m0 384a127.776 127.776 0 0 0-115.232 73.28l-204.896-117.056a30.848 30.848 0 0 0-9.696-3.2A127.68 127.68 0 0 0 416 512c0-6.656-0.992-13.088-1.984-19.456 0.608-0.32 1.28-0.416 1.856-0.768l219.616-125.472A127.328 127.328 0 0 0 736 416c70.592 0 128-57.408 128-128s-57.408-128-128-128-128 57.408-128 128c0 6.72 0.992 13.152 1.984 19.616-0.608 0.288-1.28 0.256-1.856 0.608l-219.616 125.472A127.328 127.328 0 0 0 288 384c-70.592 0-128 57.408-128 128s57.408 128 128 128a126.912 126.912 0 0 0 84.544-32.64 31.232 31.232 0 0 0 11.584 12.416l224 128c0.352 0.224 0.736 0.256 1.12 0.448C615.488 812.992 669.6 864 736 864c70.592 0 128-57.408 128-128s-57.408-128-128-128" fill="currentColor" p-id="3142"></path></svg>
-                <span className="font-bold text-xs md:display">Share</span>
-            </button>
-        </>
-    )
+    return <ShareButton label="Share keyword subscription" onClick={onShareBtnClick} />
 }
 
 export const CopyRSSLinkBtn = (props: { rssLink: string }) => {
-
     const appContext = useAppContext()
     const rssLink = props.rssLink
 
@@ -103,11 +94,10 @@ export const CopyRSSLinkBtn = (props: { rssLink: string }) => {
         appContext.showMsgAlert('Copied to clipboard!', MsgAlertType.INFO)
     }
 
-
     return (
-        <div className="join w-full">
-            <input type="text" value={rssLink} readOnly className="input input-bordered join-item w-full" />
-            <button className="btn btn-primary join-item rounded-r-full" onClick={onCopyBtnClick}>Copy</button>
+        <div className="pk-searchbar" style={{ paddingLeft: 16 }}>
+            <input type="text" value={rssLink} readOnly aria-label="RSS link" />
+            <button type="button" className="pk-pill" onClick={onCopyBtnClick}>Copy</button>
         </div>
     )
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Footer from '../component/Footer'
 import Header from '../component/Header'
 import { getUserSessionInfo, getUserInfoFromServer, updateNicknameToServer, setUserSessionInfo } from '../libs/User'
 import { APPLE_SUBSCRIPTIONS_URL, formatKeywordUsage, formatTier, getUserMembershipStatus } from '../libs/Membership'
@@ -67,91 +66,95 @@ export default function ProfilePage() {
     const shareRef = savedNickname || '[your userId]'
 
     return (
-        <>
-            <Header title="Profile">
-                <div className="w-full flex justify-center min-h-screen">
-                    <div className="w-full max-w-md pt-12 pl-6 pr-6">
-                        <div className="bg-base-200 p-8 rounded-xl shadow-lg">
-                            <h2 className="text-2xl font-bold mb-6 text-center text-base-content">Profile</h2>
+        <Header title="Profile">
+            <div className="pk-page-narrow">
+                <div className="pk-panel pk-form-panel">
+                    <div className="pk-eyebrow mb-3">
+                        <span className="pk-eyebrow-dot" aria-hidden="true" />
+                        Account
+                    </div>
+                    <h1 className="text-[30px] leading-tight mb-2">Profile</h1>
 
-                            <div className="mb-6 text-sm text-gray-500">
-                                <div>Email: <span className="font-medium text-base-content">{email}</span></div>
-                                <div className="mt-1">Share RSS: <span className="font-medium text-base-content">porkast.com/share/listenlater/{shareRef}</span></div>
-                                <div className="mt-2">Your nickname is the public identifier used in your share links, e.g. <span className="font-medium text-base-content">porkast.com/share/listenlater/{savedNickname || '...'}</span>. Chinese/unicode letters are allowed; spaces and URL-reserved characters are not. It must be unique.</div>
-                            </div>
-
-                            {message.text && (
-                                <div className={`mb-4 p-3 rounded-lg text-sm ${message.type === 'error' ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'}`}>
-                                    {message.text}
-                                </div>
-                            )}
-
-                            <form onSubmit={onSave} className="space-y-4">
-                                <div>
-                                    <label className="label">
-                                        <span className="label-text">Nickname</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={nicknameInput}
-                                        onChange={(e) => setNicknameInput(e.target.value)}
-                                        placeholder="e.g. john_tan"
-                                        className="input input-bordered w-full bg-base-100"
-                                        maxLength={32}
-                                    />
-                                </div>
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary w-full"
-                                    disabled={saving}
-                                >
-                                    {saving ? <span className="loading loading-spinner"></span> : 'Save'}
-                                </button>
-                            </form>
-
-                            <div className="text-xs text-gray-500 text-center mt-4">Leave empty and save to clear your nickname (share links fall back to a long user ID)</div>
+                    <div className="mb-6 text-sm text-[var(--pk-ink-2)] space-y-1.5">
+                        <div>Email: <span className="font-medium text-[var(--pk-ink-1)]">{email}</span></div>
+                        <div>Share RSS: <span className="font-medium text-[var(--pk-ink-1)] break-all">porkast.com/share/listenlater/{shareRef}</span></div>
+                        <div className="pt-1">
+                            Your nickname is the public identifier used in your share links, e.g. <span className="font-medium text-[var(--pk-ink-1)]">porkast.com/share/listenlater/{savedNickname || '...'}</span>. Chinese/unicode letters are allowed; spaces and URL-reserved characters are not. It must be unique.
                         </div>
+                    </div>
 
-                        {membership && (
-                            <div className="bg-base-200 p-8 rounded-xl shadow-lg mt-6">
-                                <h2 className="text-xl font-bold mb-4 text-center text-base-content">Membership</h2>
-                                <div className="flex items-center justify-between gap-4 flex-wrap">
-                                    <div>
-                                        <div className="badge badge-primary badge-lg">{formatTier(membership.tier)}</div>
-                                        <div className="text-sm text-gray-500 mt-2">{formatKeywordUsage(membership)}</div>
-                                        {membership.isActive && membership.expiresDate && (
-                                            <div className="text-xs text-gray-400 mt-1">
-                                                {membership.willRenew ? 'Renews' : 'Expires'}: {new Date(membership.expiresDate).toLocaleDateString()}
-                                            </div>
-                                        )}
-                                        {membership.provider === 'appstore' && (
-                                            <div className="text-xs text-gray-400 mt-1">Subscribed via the App Store</div>
-                                        )}
-                                    </div>
-                                    {membership.isActive && membership.tier !== 'free' && membership.provider === 'appstore' ? (
-                                        <a
-                                            href={APPLE_SUBSCRIPTIONS_URL}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="btn btn-primary btn-sm"
-                                        >
-                                            Manage in App Store
-                                        </a>
-                                    ) : (
-                                        <Link
-                                            to="/pricing"
-                                            className="btn btn-primary btn-sm"
-                                        >
-                                            {membership.isActive && membership.tier !== 'free' ? 'Manage' : 'Upgrade'}
-                                        </Link>
-                                    )}
-                                </div>
-                            </div>
-                        )}
+                    {message.text && (
+                        <div className={`mb-5 p-3 rounded-lg text-sm ${message.type === 'error' ? 'bg-[#cf7a6a]/10 text-[#e4a294]' : 'bg-[#93b07e]/10 text-[#b8d1a5]'}`}>
+                            {message.text}
+                        </div>
+                    )}
+
+                    <form onSubmit={onSave} className="space-y-4">
+                        <div>
+                            <label className="label">
+                                <span className="label-text">Nickname</span>
+                            </label>
+                            <input
+                                type="text"
+                                value={nicknameInput}
+                                onChange={(e) => setNicknameInput(e.target.value)}
+                                placeholder="e.g. john_tan"
+                                className="input input-bordered w-full"
+                                maxLength={32}
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            className="pk-pill w-full"
+                            style={{ height: 44 }}
+                            disabled={saving}
+                        >
+                            {saving ? <span className="loading loading-spinner loading-xs"></span> : 'Save'}
+                        </button>
+                    </form>
+
+                    <div className="text-xs text-[var(--pk-ink-3)] text-center mt-4">
+                        Leave empty and save to clear your nickname (share links fall back to a long user ID)
                     </div>
                 </div>
-            </Header>
-            <Footer />
-        </>
+
+                {membership && (
+                    <div className="pk-panel pk-form-panel mt-5">
+                        <div className="pk-eyebrow mb-3">
+                            <span className="pk-eyebrow-dot" aria-hidden="true" />
+                            Membership
+                        </div>
+                        <div className="flex items-center justify-between gap-4 flex-wrap">
+                            <div>
+                                <div className="pk-tag" style={{ display: 'inline-block', fontSize: 12, padding: '6px 10px' }}>{formatTier(membership.tier)}</div>
+                                <div className="text-sm text-[var(--pk-ink-2)] mt-3">{formatKeywordUsage(membership)}</div>
+                                {membership.isActive && membership.expiresDate && (
+                                    <div className="text-xs text-[var(--pk-ink-3)] mt-1">
+                                        {membership.willRenew ? 'Renews' : 'Expires'}: {new Date(membership.expiresDate).toLocaleDateString()}
+                                    </div>
+                                )}
+                                {membership.provider === 'appstore' && (
+                                    <div className="text-xs text-[var(--pk-ink-3)] mt-1">Subscribed via the App Store</div>
+                                )}
+                            </div>
+                            {membership.isActive && membership.tier !== 'free' && membership.provider === 'appstore' ? (
+                                <a
+                                    href={APPLE_SUBSCRIPTIONS_URL}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="pk-pill pk-pill--sm"
+                                >
+                                    Manage in App Store
+                                </a>
+                            ) : (
+                                <Link to="/pricing" className="pk-pill pk-pill--sm">
+                                    {membership.isActive && membership.tier !== 'free' ? 'Manage' : 'Upgrade'}
+                                </Link>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
+        </Header>
     )
 }

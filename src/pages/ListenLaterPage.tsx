@@ -1,12 +1,13 @@
-import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppContext } from '../component/AppContext'
 import EpisodeCard from '../component/EpisodeCard'
-import Footer from '../component/Footer'
 import Header from '../component/Header'
-import { AvatarImage } from '../component/PorkastImage'
+import PageHero from '../component/Hero'
+import Pagination from '../component/Pagination'
+import CollectionPlayButton from '../component/CollectionPlayButton'
 import { SharedListenLaterBtn } from '../component/Share'
-import { convertMillsTimeToDuration, smoothScrollToTop } from '../libs/Common'
+import { convertMillsTimeToDuration } from '../libs/Common'
 import { getTempNickname, getUserInfoFromServer, getUserSessionInfo } from '../libs/User'
 import { getListenLaterListByUserId } from '../libs/ListenLater'
 import type { UserListenLaterDto } from '../types/listen_later'
@@ -46,7 +47,9 @@ export default function ListenLaterPage() {
                 setIsMyPage(true)
             }
             if (userResp.code === 0 && userResp.data) {
-                setNickname(getTempNickname(userResp.data))
+                setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+            } else {
+                setNickname(userId || 'Listener')
             }
             if (llResp.code === 0) {
                 setItemList(llResp.data)
@@ -60,8 +63,6 @@ export default function ListenLaterPage() {
     }, [userId, page])
 
     const totalPageCalc = Math.max(1, Math.ceil(totalCount / 10))
-    const prevPage = page > 1 ? page - 1 : 1
-    const nextPage = page < totalPageCalc ? page + 1 : page
 
     const sourceTitle = 'Listen Later'
     const sourceKey = `listen-later:${userId}:${page}`
@@ -95,92 +96,82 @@ export default function ListenLaterPage() {
 
     if (loading) return <Loading />
 
+    const firstItem = itemList[0]
+    const title = `${nickname}'s Listen Later`
+
     return (
-        <div>
-            <Header title="Listen Later">
-                <div className="w-full flex justify-center mb-9 min-h-screen">
-                    <div className='w-full max-w-2xl pl-6 pr-6'>
-                        <div className="w-full flex justify-center mb-10">
-                            <div className="mt-4">
-                                <div className="flex justify-center">
-                                    <AvatarImage className="w-28" displayName={nickname} />
-                                </div>
-                                <div className="mt-4 flex justify-center">
-                                    <div className="md:text-2xl text-xl font-bold text-center break-words">{nickname}{`'s Porkast Listen Later`}</div>
-                                </div>
-                                <div className="mt-4 -ml-2 flex justify-center">
-                                    <SharedListenLaterBtn creatorId={resolvedOwnerId} />
-                                </div>
-                                <div className="flex justify-center">
-                                    <div className="mt-4 text-sm text-gray-500 break-words">{nickname}@Porkast</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} episode</div>
-                        {
-                            itemList && itemList.length > 0 ? (
-                                itemList.map((item, index) => {
-                                    let duration: string
-                                    if (!isNaN(Number(item.duration))) {
-                                        duration = convertMillsTimeToDuration(parseInt(item.duration))
-                                    } else {
-                                        duration = item.duration
-                                    }
-                                    return (
-                                        <EpisodeCard key={index} data={{
-                                            itemId: item.guid,
-                                            channelId: item.feed_id,
-                                            title: item.title,
-                                            description: item.description,
-                                            image: item.image_url,
-                                            link: item.link,
-                                            rssLink: item.feed_link,
-                                            channelName: item.channel_title,
-                                            authorName: item.author,
-                                            pubDate: item.pub_date,
-                                            audioLength: duration,
-                                            audioSrc: item.enclosure_url,
-                                            hideListenLaterBtn: isMyPage,
-                                            hideAddToPlaylistBtn: false
-                                        }}
-                                            onPlay={() => {
-                                                nextQueuePageRef.current = page + 1
-                                                playEpisode(listenLaterItemToQueueItem(item), {
-                                                    items: queueItems,
-                                                    sourceTitle,
-                                                    sourceKey,
-                                                    hasMore: page < totalPageCalc,
-                                                    loadMore: loadMoreForQueue,
-                                                })
-                                            }}
-                                        />
-                                    )
-                                })
-                            ) : null
+        <Header title="Listen Later">
+            <PageHero
+                coverImage={firstItem?.image_url}
+                coverTag="Listen Later"
+                coverMono={nickname.trim().charAt(0).toUpperCase() || 'L'}
+                title={title}
+                bylineAvatar={{ name: nickname }}
+                bylineName={nickname}
+                meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
+                actions={
+                    <>
+                        <CollectionPlayButton
+                            items={queueItems}
+                            sourceTitle={sourceTitle}
+                            sourceKey={sourceKey}
+                            hasMore={page < totalPageCalc}
+                            loadMore={loadMoreForQueue}
+                        />
+                        <SharedListenLaterBtn creatorId={resolvedOwnerId} />
+                    </>
+                }
+            />
+
+            <section className="pk-tracks">
+                {itemList && itemList.length > 0 ? (
+                    itemList.map((item, index) => {
+                        let duration: string
+                        if (!isNaN(Number(item.duration))) {
+                            duration = convertMillsTimeToDuration(parseInt(item.duration))
+                        } else {
+                            duration = item.duration
                         }
-                        <div className="w-full flex justify-center pt-6 pb-9">
-                            <div className="join">
-                                {
-                                    page > 1 ? (
-                                        <Link className="join-item btn btn-neutral" to={`/listenlater/${encodeURIComponent(userId || '')}/?page=${prevPage}`} onClick={() => smoothScrollToTop()}>«</Link>
-                                    ) : (
-                                        <button className="join-item btn btn-neutral btn-disabled">«</button>
-                                    )
-                                }
-                                <button className="join-item btn btn-neutral">Page {page}</button>
-                                {
-                                    page < totalPageCalc ? (
-                                        <Link className="join-item btn btn-neutral" to={`/listenlater/${encodeURIComponent(userId || '')}/?page=${nextPage}`} onClick={() => smoothScrollToTop()}>»</Link>
-                                    ) : (
-                                        <button className="join-item btn btn-neutral btn-disabled">»</button>
-                                    )
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </Header>
-            <Footer />
-        </div>
+                        return (
+                            <EpisodeCard key={index} data={{
+                                itemId: item.guid,
+                                channelId: item.feed_id,
+                                title: item.title,
+                                description: item.description,
+                                image: item.image_url,
+                                link: item.link,
+                                rssLink: item.feed_link,
+                                channelName: item.channel_title,
+                                authorName: item.author,
+                                pubDate: item.pub_date,
+                                audioLength: duration,
+                                audioSrc: item.enclosure_url,
+                                hideListenLaterBtn: isMyPage,
+                                hideAddToPlaylistBtn: false
+                            }}
+                                onPlay={() => {
+                                    nextQueuePageRef.current = page + 1
+                                    playEpisode(listenLaterItemToQueueItem(item), {
+                                        items: queueItems,
+                                        sourceTitle,
+                                        sourceKey,
+                                        hasMore: page < totalPageCalc,
+                                        loadMore: loadMoreForQueue,
+                                    })
+                                }}
+                            />
+                        )
+                    })
+                ) : (
+                    <div className="pk-empty">Nothing saved for later yet.</div>
+                )}
+            </section>
+
+            <Pagination
+                page={page}
+                totalPage={totalPageCalc}
+                buildUrl={(p) => `/listenlater/${encodeURIComponent(userId || '')}?page=${p}`}
+            />
+        </Header>
     )
 }
