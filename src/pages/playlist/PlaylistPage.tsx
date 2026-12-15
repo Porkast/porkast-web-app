@@ -1,22 +1,36 @@
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import parse from 'html-react-parser'
 import Header from '../../component/Header'
-import { formatDateTime, smoothScrollToTop } from '../../libs/Common'
+import PageHero from '../../component/Hero'
+import Pagination from '../../component/Pagination'
+import { formatDateTime, parseHtmlStrinText } from '../../libs/Common'
 import { getUserPlaylistByUserId } from '../../libs/Playlist'
-import { getTempNickname, getUserInfoFromServer } from '../../libs/User'
+import { getTempNickname, getUserInfoFromServer, getUserSessionInfo } from '../../libs/User'
 import type { UserPlaylistDto } from '../../types/playlist'
 import { EditPlaylistInfoBtn } from '../../component/EditPlaylistInfo'
-import Footer from '../../component/Footer'
-import { AvatarImage } from '../../component/PorkastImage'
 import Loading from '../../component/Loading'
+import { useAppContext } from '../../component/AppContext'
+
+const PlusIcon = () => (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+        <path d="M8 3v10M3 8h10" />
+    </svg>
+)
+
+const ChevronRightIcon = () => (
+    <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7 4l5 5-5 5" />
+    </svg>
+)
 
 export default function PlaylistPage() {
     const { userId } = useParams()
     const [searchParams] = useSearchParams()
     const page = parseInt(searchParams.get('page') || '1')
+    const { createPlaylistFunction } = useAppContext()
 
     const [loading, setLoading] = useState(true)
+    const [isMyPage, setIsMyPage] = useState(false)
     const [nickname, setNickname] = useState('')
     const [playlists, setPlaylists] = useState<UserPlaylistDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
@@ -24,12 +38,18 @@ export default function PlaylistPage() {
     useEffect(() => {
         if (!userId) return
         const fetchData = async () => {
-            const [plResp, userResp] = await Promise.all([
+            const [plResp, userResp, sessionUser] = await Promise.all([
                 getUserPlaylistByUserId(userId, page),
                 getUserInfoFromServer(userId),
+                getUserSessionInfo(),
             ])
             if (userResp.code === 0 && userResp.data) {
-                setNickname(getTempNickname(userResp.data))
+                setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+                if (userResp.data.id && userResp.data.id === sessionUser.userId) {
+                    setIsMyPage(true)
+                }
+            } else {
+                setNickname(userId || 'Listener')
             }
             if (plResp.code === 0) {
                 setPlaylists(plResp.data || [])
@@ -45,77 +65,82 @@ export default function PlaylistPage() {
     if (loading) return <Loading />
 
     const totalPage = Math.max(1, Math.ceil(totalCount / 10))
-    const prevPage = page > 1 ? page - 1 : 1
-    const nextPage = page < totalPage ? page + 1 : page
 
     return (
-        <>
-            <div>
-                <Header title='Playlist'>
-                    <div className="w-full flex justify-center mb-9 min-h-screen">
-                        <div className='w-full max-w-2xl pl-6 pr-6'>
-                            <div className="flex justify-center mt-4">
-                                <div className="w-full">
-                                    <div className="flex justify-center">
-                                        <AvatarImage className="w-28" displayName={nickname} />
+        <Header title="Playlist">
+            <PageHero
+                coverTag="Playlist"
+                coverMono={nickname.trim().charAt(0).toUpperCase() || 'P'}
+                title={`${nickname}'s Porkast Playlist`}
+                subtitle={`${nickname}@Porkast`}
+                bylineAvatar={{ name: nickname }}
+                bylineName={nickname}
+                meta={`${totalCount} playlist${totalCount === 1 ? '' : 's'}`}
+                actions={
+                    isMyPage ? (
+                        <button
+                            type="button"
+                            className="pk-pill pk-pill--sm"
+                            onClick={() => createPlaylistFunction(false)}
+                        >
+                            <PlusIcon />
+                            New playlist
+                        </button>
+                    ) : undefined
+                }
+            />
+
+            <section className="pk-tracks">
+                {playlists && playlists.length > 0 ? (
+                    playlists.map((item, index) => {
+                        const descriptionText = parseHtmlStrinText(item.Description || '').replace(/\s+/g, ' ').trim()
+                        const initial = (item.PlaylistName || 'P').trim().charAt(0).toUpperCase()
+                        return (
+                            <article key={index} className="pk-row">
+                                <Link
+                                    to={`/playlist/${userId}/${item.Id}`}
+                                    className="pk-thumb pk-thumb--gradient"
+                                    aria-label={item.PlaylistName}
+                                    title="Open playlist"
+                                >
+                                    {initial}
+                                </Link>
+                                <div className="pk-row-body">
+                                    <div className="pk-row-title">
+                                        <Link to={`/playlist/${userId}/${item.Id}`} className="pk-row-name">
+                                            {item.PlaylistName}
+                                        </Link>
+                                        <span className="pk-tag">Playlist</span>
                                     </div>
-                                    <div className="flex justify-center mt-4">
-                                        <div className="md:text-2xl text-xl font-bold">{nickname}{`'s Porkast Playlist`}</div>
-                                    </div>
-                                    <div className="flex justify-center mt-4">
-                                        <div className="mt-4 text-sm text-gray-500">{nickname}@Porkast</div>
+                                    {descriptionText ? <p className="pk-row-desc">{descriptionText}</p> : null}
+                                    <div className="pk-row-author">
+                                        <span>Created {formatDateTime(item.RegDate?.toLocaleString())}</span>
                                     </div>
                                 </div>
-                            </div>
-                            <div className='text-neutral-500 text-sm mb-6 ml-2'>{totalCount} playlist</div>
-                            {
-                                playlists?.map((item, index) => {
-                                    return (
-                                        <div key={index} className="card w-full bg-base-100 shadow-xl">
-                                            <div className="card-body">
-                                                <h2 className="card-title w-full flex justify-start">
-                                                    <div className='w-4/5 flex justify-start'>
-                                                        <Link to={`/playlist/${userId}/${item.Id}`}>{item.PlaylistName}</Link>
-                                                    </div>
-                                                    <div className='w-1/5 flex justify-end'>
-                                                        <EditPlaylistInfoBtn CreatorId={userId!} PlaylistId={item.Id} />
-                                                    </div>
-                                                </h2>
-                                                <div className="max-h-24 flex overflow-clip mt-2 text-sm neutral-content">
-                                                    <Link to={`/playlist/${userId}/${item.Id}`}>
-                                                        <p>{parse(item.Description)}</p>
-                                                    </Link>
-                                                </div>
-                                                <p className='mt-4'>Create at: {formatDateTime(item.RegDate?.toLocaleString())}</p>
-                                            </div>
-                                        </div>
-                                    )
-                                })
-                            }
-                            <div className="w-full flex justify-center pt-6 pb-9">
-                                <div className="join">
-                                    {
-                                        page > 1 ? (
-                                            <Link className="join-item btn btn-neutral" to={`/playlist/${userId}/?page=${prevPage}`} onClick={() => smoothScrollToTop()}>«</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">«</button>
-                                        )
-                                    }
-                                    <button className="join-item btn btn-neutral">Page {page}</button>
-                                    {
-                                        page < totalPage ? (
-                                            <Link className="join-item btn btn-neutral" to={`/playlist/${userId}/?page=${nextPage}`} onClick={() => smoothScrollToTop()}>»</Link>
-                                        ) : (
-                                            <button className="join-item btn btn-neutral btn-disabled">»</button>
-                                        )
-                                    }
+                                <div className="pk-row-actions">
+                                    <EditPlaylistInfoBtn CreatorId={userId!} PlaylistId={item.Id} />
+                                    <Link
+                                        to={`/playlist/${userId}/${item.Id}`}
+                                        className="pk-icon-btn"
+                                        aria-label="Open playlist"
+                                        title="Open playlist"
+                                    >
+                                        <ChevronRightIcon />
+                                    </Link>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </Header>
-                <Footer />
-            </div>
-        </>
+                            </article>
+                        )
+                    })
+                ) : (
+                    <div className="pk-empty">No playlists yet.</div>
+                )}
+            </section>
+
+            <Pagination
+                page={page}
+                totalPage={totalPage}
+                buildUrl={(p) => `/playlist/${userId}/?page=${p}`}
+            />
+        </Header>
     )
 }

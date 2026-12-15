@@ -109,7 +109,7 @@ const SubscribeKeywrodDialog = forwardRef<SubscribeKeywrodDialogRef>((_props, re
                     {
                         excludeFeedIdList && excludeFeedIdList.length > 0 ? (
                             <div className="mt-4">
-                                <p className="text-gray-500">Excluded podcast from search list</p>
+                                <p className="text-[var(--pk-ink-2)]">Excluded podcast from search list</p>
                                 {
                                     isLoadingExcludeChannelInfo ? (
                                         <div className="flex justify-center w-full mt-2">
@@ -130,7 +130,7 @@ const SubscribeKeywrodDialog = forwardRef<SubscribeKeywrodDialogRef>((_props, re
                             <div className="mt-4"><p>No excluded podcast</p></div>
                         )
                     }
-                    <p className="mt-4 text-gray-500">You will be notified of any updates to the search results. Stay tuned for the latest content!</p>
+                    <p className="mt-4 text-[var(--pk-ink-2)]">You will be notified of any updates to the search results. Stay tuned for the latest content!</p>
                     {showUpgradeHint && (
                         <div className="alert alert-warning mt-4 flex justify-between items-center gap-4">
                             <span>You reached your keyword limit. Upgrade to add more keywords.</span>

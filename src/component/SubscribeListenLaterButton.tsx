@@ -8,9 +8,13 @@ type SubscribeListenLaterBtnProps = {
     creatorId: string;
 }
 
+const PlusIcon = () => (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+        <path d="M8 3v10M3 8h10" />
+    </svg>
+)
 
 export default function SubscribeListenLaterBtn(props: SubscribeListenLaterBtnProps) {
-
     const { creatorId } = props
     const [currentUserId, setCurrentUserId] = useState('')
     const appContext = useAppContext()
@@ -31,18 +35,16 @@ export default function SubscribeListenLaterBtn(props: SubscribeListenLaterBtnPr
 
     useEffect(() => {
         const getUserInfo = async () => {
-            const usefInfo = await getUserSessionInfo()
-            setCurrentUserId(usefInfo.userId)
+            const userInfo = await getUserSessionInfo()
+            setCurrentUserId(userInfo.userId)
         }
         getUserInfo()
     }, [creatorId])
 
     return (
-        <>
-            <button className="btn btn-neutral ml-2 btn-sm flex items-center rounded-lg" onClick={onSubscribeListenlaterBtnClick}>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
-                <span className="font-bold text-xs md:display">Subscribe</span>
-            </button>
-        </>
+        <button type="button" className="pk-pill pk-pill--sm" onClick={onSubscribeListenlaterBtnClick}>
+            <PlusIcon />
+            Subscribe
+        </button>
     )
 }

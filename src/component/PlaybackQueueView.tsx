@@ -105,7 +105,7 @@ const QueueArtwork = ({ src, alt, sizeClass }: { src: string; alt: string; sizeC
                 target.src = '/porkast-logo.png';
             }
         }}
-        className={`${sizeClass} rounded-xl object-cover shrink-0 bg-base-300 border border-base-300/60`}
+        className={`${sizeClass} rounded-md object-cover shrink-0 bg-[var(--pk-surface-2)] border border-[var(--pk-hairline)]`}
     />
 );
 
@@ -179,7 +179,7 @@ export default function PlaybackQueueView({ isOpen, onClose }: PlaybackQueueView
                     skipToQueueItem(item.id);
                 }
             }}
-            className="group flex items-center gap-3 p-3 rounded-2xl bg-base-200/45 hover:bg-base-200/90 border border-base-200 transition-colors cursor-pointer min-w-0"
+            className="group flex items-center gap-3 p-3 rounded-xl bg-[var(--pk-surface-1)] hover:bg-[var(--pk-surface-2)] border border-[var(--pk-hairline)] transition-colors cursor-pointer min-w-0"
         >
             <QueueArtwork src={item.cover} alt={item.title} sizeClass="w-12 h-12 sm:w-[50px] sm:h-[50px]" />
 
@@ -239,13 +239,13 @@ export default function PlaybackQueueView({ isOpen, onClose }: PlaybackQueueView
                 role="dialog"
                 aria-modal="true"
                 aria-label="Playing Queue"
-                className="relative z-10 w-full sm:w-[440px] md:w-[480px] max-h-[82vh] sm:max-h-[calc(100vh-11rem)] sm:mb-36 flex flex-col rounded-t-3xl sm:rounded-3xl bg-base-100 border-t sm:border border-base-300 shadow-2xl overflow-hidden"
+                className="relative z-10 w-full sm:w-[440px] md:w-[480px] max-h-[82vh] sm:max-h-[calc(100vh-11rem)] sm:mb-[7.5rem] flex flex-col rounded-t-2xl sm:rounded-2xl bg-[#17120f] border-t sm:border border-[var(--pk-hairline-2)] shadow-2xl overflow-hidden"
             >
                 {/* Mobile Drag Pill */}
-                <div className="w-10 h-1.5 rounded-full bg-base-300 mx-auto mt-2.5 sm:hidden shrink-0" />
+                <div className="w-10 h-1.5 rounded-full bg-[var(--pk-hairline-2)] mx-auto mt-2.5 sm:hidden shrink-0" />
 
                 {/* Top Navigation Header */}
-                <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-base-200 shrink-0 min-w-0">
+                <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[var(--pk-hairline)] shrink-0 min-w-0">
                     <h2 className="text-base sm:text-lg font-bold text-base-content truncate min-w-0">
                         Playing Queue
                     </h2>
@@ -264,7 +264,7 @@ export default function PlaybackQueueView({ isOpen, onClose }: PlaybackQueueView
                             type="button"
                             aria-label="Close queue"
                             onClick={onClose}
-                            className="w-8 h-8 rounded-full flex items-center justify-center text-base-content/55 hover:text-base-content hover:bg-base-200 transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-base-content/55 hover:text-[var(--pk-ink-1)] hover:bg-[var(--pk-surface-2)] transition-colors cursor-pointer"
                         >
                             <CloseIcon />
                         </button>
@@ -296,7 +296,7 @@ export default function PlaybackQueueView({ isOpen, onClose }: PlaybackQueueView
                                 )}
                             </div>
 
-                            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-primary/5 border border-primary/30 min-w-0">
+                            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-[var(--pk-accent-lo)] border border-[var(--pk-accent)]/25 min-w-0">
                                 <QueueArtwork
                                     src={nowPlaying.cover}
                                     alt={nowPlaying.title}
@@ -344,7 +344,7 @@ export default function PlaybackQueueView({ isOpen, onClose }: PlaybackQueueView
                         </div>
 
                         {upcomingItems.length === 0 && !isLoadingMoreQueueItems ? (
-                            <div className="flex flex-col items-center justify-center py-8 px-4 rounded-2xl bg-base-200/45 border border-base-200 text-center">
+                            <div className="flex flex-col items-center justify-center py-8 px-4 rounded-xl bg-[var(--pk-surface-1)] border border-[var(--pk-hairline)] text-center">
                                 <EmptyQueueIcon />
                                 <p className="mt-2.5 text-sm text-base-content/60">
                                     No upcoming episodes

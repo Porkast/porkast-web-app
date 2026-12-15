@@ -43,7 +43,7 @@ const QueueListIcon = () => (
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="w-4 h-4 text-primary shrink-0"
+        className="w-4 h-4 text-[var(--pk-accent)] shrink-0"
     >
         <line x1="8" y1="6" x2="21" y2="6" />
         <line x1="8" y1="12" x2="21" y2="12" />
@@ -82,24 +82,6 @@ const ChevronIcon = ({ isOpen }: { isOpen?: boolean }) => (
     </svg>
 );
 
-const MinimizeIcon = ({ isMinimized }: { isMinimized: boolean }) => (
-    <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-4 h-4"
-    >
-        {isMinimized ? (
-            <polyline points="15 18 9 12 15 6" />
-        ) : (
-            <polyline points="9 18 15 12 9 6" />
-        )}
-    </svg>
-);
-
 const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Ref<AudioPlayerRef>) => {
     const {
         data,
@@ -116,9 +98,8 @@ const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Re
     } = props;
 
     const [showAudioPlayer, setShowAudioPlayer] = useState(false);
-    const [isMinimized, setIsMinimized] = useState(false);
     const { title, artist, cover, src } = data ?? { title: '', artist: '', cover: '', src: '' };
-    const [themeColor] = useState(() => '#582a08');
+    const [themeColor] = useState(() => '#c99767');
 
     const containerRef = useRef<HTMLDivElement>(null);
     const playerInstanceRef = useRef<any>(null);
@@ -150,7 +131,7 @@ const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Re
             fixed: {
                 type: 'static',
             },
-            theme: 'light',
+            theme: 'dark',
             themeColor,
             autoplay: false,
         });
@@ -286,122 +267,99 @@ const AudioPlayer = forwardRef<AudioPlayerRef, AudioPlayerProps>((props, ref: Re
     return (
         <div
             style={{ visibility: showAudioPlayer ? 'visible' : 'hidden' }}
-            className={`fixed bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:right-4 z-40 transition-transform duration-300 ${
-                isMinimized ? 'sm:translate-x-[calc(100%-3.5rem)]' : 'sm:translate-x-0'
-            }`}
+            className="pk-player-dock"
         >
-            <div className="w-full sm:w-[580px] md:w-[660px] lg:w-[700px] sm:max-w-[calc(100vw-2rem)] bg-base-100 sm:rounded-2xl shadow-[0_-4px_20px_rgba(0,0,0,0.12)] sm:shadow-2xl border-t sm:border border-base-300 overflow-hidden">
-                {/* Queue Banner (matches iOS NowPlayingView queueBar) */}
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-base-200/75 border-b border-base-300/80 min-w-0">
-                    {/* Minimize/Expand Handle on Desktop */}
-                    <button
-                        type="button"
-                        aria-label={isMinimized ? 'Expand audio player' : 'Minimize audio player'}
-                        title={isMinimized ? 'Expand player' : 'Minimize player'}
-                        onClick={() => setIsMinimized((prev) => !prev)}
-                        className="hidden sm:inline-flex w-7 h-7 rounded-lg items-center justify-center text-base-content/55 hover:text-base-content hover:bg-base-300/60 transition-colors shrink-0 cursor-pointer"
-                    >
-                        <MinimizeIcon isMinimized={isMinimized} />
-                    </button>
+            {/* Up Next strip */}
+            <div className="pk-queue-strip">
+                <button
+                    type="button"
+                    onClick={() => onToggleQueue?.()}
+                    className="flex items-center gap-2 min-w-0 flex-1 py-0.5 text-left cursor-pointer group"
+                >
+                    <QueueListIcon />
+                    <span className="text-[11px] font-semibold tracking-wide uppercase text-[var(--pk-ink-1)] group-hover:text-[var(--pk-accent-ink)] transition-colors shrink-0">
+                        Up Next
+                    </span>
 
-                    {/* Clickable Queue Summary Trigger */}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            if (isMinimized) setIsMinimized(false);
-                            onToggleQueue?.();
-                        }}
-                        className="flex items-center gap-2 min-w-0 flex-1 py-0.5 text-left cursor-pointer group"
-                    >
-                        <QueueListIcon />
-                        <span className="text-xs sm:text-sm font-semibold text-base-content group-hover:text-primary transition-colors shrink-0">
-                            Up Next
+                    {upcomingCount > 0 && (
+                        <span className="text-[11px] font-bold text-[var(--pk-accent-ink)] shrink-0">
+                            ({upcomingCount})
                         </span>
+                    )}
 
-                        {upcomingCount > 0 && (
-                            <span className="text-xs font-bold text-primary shrink-0">
-                                ({upcomingCount})
+                    {nextEpisode ? (
+                        <>
+                            <span className="text-[var(--pk-ink-3)] shrink-0">•</span>
+                            <span
+                                title={`Next: ${nextEpisode.title}`}
+                                className="text-[11.5px] text-[var(--pk-ink-2)] truncate min-w-0 flex-1"
+                            >
+                                Next: {nextEpisode.title}
                             </span>
-                        )}
+                        </>
+                    ) : queueSourceTitle ? (
+                        <>
+                            <span className="text-[var(--pk-ink-3)] shrink-0">•</span>
+                            <span
+                                title={`From: ${queueSourceTitle}`}
+                                className="text-[11.5px] text-[var(--pk-ink-2)] truncate min-w-0 flex-1"
+                            >
+                                From: {queueSourceTitle}
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            <span className="text-[var(--pk-ink-3)] shrink-0">•</span>
+                            <span className="text-[11.5px] text-[var(--pk-ink-3)] truncate min-w-0 flex-1">
+                                No upcoming episodes
+                            </span>
+                        </>
+                    )}
+                </button>
 
-                        {nextEpisode ? (
-                            <>
-                                <span className="text-xs text-base-content/40 shrink-0">•</span>
-                                <span
-                                    title={`Next: ${nextEpisode.title}`}
-                                    className="text-xs text-base-content/65 truncate min-w-0 flex-1"
-                                >
-                                    Next: {nextEpisode.title}
-                                </span>
-                            </>
-                        ) : queueSourceTitle ? (
-                            <>
-                                <span className="text-xs text-base-content/40 shrink-0">•</span>
-                                <span
-                                    title={`From: ${queueSourceTitle}`}
-                                    className="text-xs text-base-content/60 truncate min-w-0 flex-1"
-                                >
-                                    From: {queueSourceTitle}
-                                </span>
-                            </>
-                        ) : (
-                            <>
-                                <span className="text-xs text-base-content/40 shrink-0">•</span>
-                                <span className="text-xs text-base-content/50 truncate min-w-0 flex-1">
-                                    No upcoming episodes
-                                </span>
-                            </>
-                        )}
+                <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                        type="button"
+                        aria-label="Previous episode"
+                        title="Previous episode"
+                        disabled={!hasPreviousItem}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onPlayPrevious?.();
+                        }}
+                        className="pk-icon-btn disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                        <SkipPrevIcon />
                     </button>
 
-                    {/* Quick Skip & Queue Toggle Controls */}
-                    <div className="flex items-center gap-1 shrink-0">
-                        <button
-                            type="button"
-                            aria-label="Previous episode"
-                            title="Previous episode"
-                            disabled={!hasPreviousItem}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onPlayPrevious?.();
-                            }}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-base-content/70 hover:text-primary hover:bg-base-300/60 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                        >
-                            <SkipPrevIcon />
-                        </button>
+                    <button
+                        type="button"
+                        aria-label="Next episode"
+                        title="Next episode"
+                        disabled={!hasNextItem}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onPlayNext?.();
+                        }}
+                        className="pk-icon-btn disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                        <SkipNextIcon />
+                    </button>
 
-                        <button
-                            type="button"
-                            aria-label="Next episode"
-                            title="Next episode"
-                            disabled={!hasNextItem}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onPlayNext?.();
-                            }}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-base-content/70 hover:text-primary hover:bg-base-300/60 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                        >
-                            <SkipNextIcon />
-                        </button>
-
-                        <button
-                            type="button"
-                            aria-label="Toggle Playing Queue"
-                            title="Playing Queue"
-                            onClick={() => {
-                                if (isMinimized) setIsMinimized(false);
-                                onToggleQueue?.();
-                            }}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-base-300/60 transition-colors cursor-pointer"
-                        >
-                            <ChevronIcon isOpen={isQueueOpen} />
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        aria-label="Toggle Playing Queue"
+                        title="Playing Queue"
+                        onClick={() => onToggleQueue?.()}
+                        className="pk-icon-btn"
+                    >
+                        <ChevronIcon isOpen={isQueueOpen} />
+                    </button>
                 </div>
-
-                {/* Shikwasa Audio Player Mount Element */}
-                <div ref={containerRef} className="shikwasa-player-element w-full" />
             </div>
+
+            {/* Shikwasa Audio Player Mount Element */}
+            <div ref={containerRef} className="shikwasa-player-element w-full" />
         </div>
     );
 });

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { syncToServer } from '../libs/User'
 import type { ServerUserInfo } from '../libs/User'
 import Header from '../component/Header'
-import Footer from '../component/Footer'
 import { setUserSessionInfo } from '../libs/User'
 import { API_URL } from '../libs/Constants'
 
@@ -83,86 +82,93 @@ export default function SignInPage() {
     }
 
     return (
-        <>
-            <Header hideSearchBtn={true} >
-                <div className="w-full flex justify-center min-h-screen">
-                    <div className="w-full max-w-md pt-32 pl-6 pr-6">
-                        <div className="bg-base-200 p-8 rounded-xl shadow-lg">
-                            <h2 className="text-2xl font-bold mb-6 text-center text-base-content">
-                                {step === 'email' ? 'Sign In / Register' : 'Enter Verification Code'}
-                            </h2>
-                            
-                            {message.text && (
-                                <div className={`mb-4 p-3 rounded-lg text-sm ${message.type === 'error' ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'}`}>
-                                    {message.text}
-                                </div>
-                            )}
-
-                            {step === 'email' ? (
-                                <form onSubmit={handleSendCode} className="space-y-4">
-                                    <div>
-                                        <label className="label">
-                                            <span className="label-text">Email</span>
-                                        </label>
-                                        <input
-                                            type="email"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            placeholder="your@email.com"
-                                            className="input input-bordered w-full bg-base-100"
-                                            required
-                                        />
-                                    </div>
-                                    <button 
-                                        type="submit" 
-                                        className="btn btn-primary w-full"
-                                        disabled={loading || !email}
-                                    >
-                                        {loading ? <span className="loading loading-spinner"></span> : 'Send Code'}
-                                    </button>
-                                </form>
-                            ) : (
-                                <form onSubmit={handleVerifyCode} className="space-y-4">
-                                    <div>
-                                        <label className="label">
-                                            <span className="label-text">6-digit Code</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={code}
-                                            onChange={(e) => setCode(e.target.value)}
-                                            placeholder="000000"
-                                            className="input input-bordered w-full bg-base-100"
-                                            maxLength={6}
-                                            required
-                                        />
-                                    </div>
-                                    <button 
-                                        type="submit" 
-                                        className="btn btn-primary w-full"
-                                        disabled={loading || code.length !== 6}
-                                    >
-                                        {loading ? <span className="loading loading-spinner"></span> : 'Verify Code'}
-                                    </button>
-                                    <button 
-                                        type="button"
-                                        onClick={() => {
-                                            setStep('email')
-                                            setCode('')
-                                            setMessage({ text: '', type: '' })
-                                        }}
-                                        className="btn btn-ghost w-full"
-                                        disabled={loading}
-                                    >
-                                        Back to Email
-                                    </button>
-                                </form>
-                            )}
-                        </div>
+        <Header hideSearchBtn={true}>
+            <div className="pk-page-narrow">
+                <div className="pk-panel pk-form-panel">
+                    <div className="pk-eyebrow mb-3">
+                        <span className="pk-eyebrow-dot" aria-hidden="true" />
+                        Porkast account
                     </div>
+                    <h2 className="text-[30px] leading-tight mb-2">
+                        {step === 'email' ? 'Sign in or register' : 'Check your inbox'}
+                    </h2>
+                    <p className="text-sm text-[var(--pk-ink-2)] mb-7">
+                        {step === 'email'
+                            ? 'Use your email to receive a one-time verification code.'
+                            : `We sent a 6-digit code to ${email}.`}
+                    </p>
+
+                    {message.text && (
+                        <div className={`mb-5 p-3 rounded-lg text-sm ${message.type === 'error' ? 'bg-[#cf7a6a]/10 text-[#e4a294]' : 'bg-[#93b07e]/10 text-[#b8d1a5]'}`}>
+                            {message.text}
+                        </div>
+                    )}
+
+                    {step === 'email' ? (
+                        <form onSubmit={handleSendCode} className="space-y-4">
+                            <div>
+                                <label className="label">
+                                    <span className="label-text">Email</span>
+                                </label>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="your@email.com"
+                                    className="input input-bordered w-full"
+                                    required
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="pk-pill w-full"
+                                style={{ height: 44 }}
+                                disabled={loading || !email}
+                            >
+                                {loading ? <span className="loading loading-spinner loading-xs"></span> : 'Send Code'}
+                            </button>
+                        </form>
+                    ) : (
+                        <form onSubmit={handleVerifyCode} className="space-y-4">
+                            <div>
+                                <label className="label">
+                                    <span className="label-text">6-digit Code</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={code}
+                                    onChange={(e) => setCode(e.target.value)}
+                                    placeholder="000000"
+                                    className="input input-bordered w-full"
+                                    maxLength={6}
+                                    required
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="pk-pill w-full"
+                                style={{ height: 44 }}
+                                disabled={loading || code.length !== 6}
+                            >
+                                {loading ? <span className="loading loading-spinner loading-xs"></span> : 'Verify Code'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setStep('email')
+                                    setCode('')
+                                    setMessage({ text: '', type: '' })
+                                }}
+                                className="pk-pill pk-pill--ghost w-full"
+                                style={{ height: 44 }}
+                                disabled={loading}
+                            >
+                                Back to Email
+                            </button>
+                        </form>
+                    )}
                 </div>
-            </Header>
-            <Footer />
-        </>
+            </div>
+        </Header>
     )
 }

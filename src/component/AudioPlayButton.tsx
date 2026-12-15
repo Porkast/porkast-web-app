@@ -6,6 +6,19 @@ type AudioPlayButtonProps = {
     onPlay?: () => void;
 };
 
+const PlayIcon = () => (
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+        <path d="M4 2.4l8 4.6-8 4.6z" />
+    </svg>
+);
+
+const PauseIcon = () => (
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+        <rect x="3" y="2.4" width="2.8" height="9.2" rx="0.9" />
+        <rect x="8.2" y="2.4" width="2.8" height="9.2" rx="0.9" />
+    </svg>
+);
+
 export default function AudioPlayButton({ data, onPlay }: AudioPlayButtonProps) {
     const { nowPlaying, isPlaying, playEpisode, togglePlayback } = useAppContext();
 
@@ -34,42 +47,11 @@ export default function AudioPlayButton({ data, onPlay }: AudioPlayButtonProps) 
             type="button"
             aria-label={isPlayingThisEpisode ? 'Pause episode' : 'Play episode'}
             title={isPlayingThisEpisode ? 'Pause episode' : 'Play episode'}
-            className={`btn btn-circle btn-sm ${
-                isPlayingThisEpisode ? 'btn-primary' : 'btn-outline'
-            }`}
+            className={`pk-pill ${isCurrentEpisode && !isPlayingThisEpisode ? 'pk-pill--muted' : ''}`}
             onClick={onPlayBtnClick}
         >
-            {isPlayingThisEpisode ? (
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <rect x="6" y="4" width="4" height="16" rx="1" />
-                    <rect x="14" y="4" width="4" height="16" rx="1" />
-                </svg>
-            ) : (
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="fill-current rounded-full ml-0.5"
-                >
-                    <polygon points="5 3 19 12 5 21 5 3" />
-                </svg>
-            )}
+            {isPlayingThisEpisode ? <PauseIcon /> : <PlayIcon />}
+            <span>{isPlayingThisEpisode ? 'Pause' : 'Play'}</span>
         </button>
     );
 }
