@@ -12,38 +12,44 @@ export default function ShareSubscriptionPage() {
     const userRef = userName || ''
     const decodedKeyword = decodeURIComponent(keyword || '')
     const [loading, setLoading] = useState(true)
+    const [resolvedRef, setResolvedRef] = useState(userRef)
     const [nickname, setNickname] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [xml, setXml] = useState('<hello>World</hello>')
     const [shareLink, setShareLink] = useState<string | null>(null)
-    const rssLink = `${API_URL}/rss/subscription/${userRef}/${keyword}`
 
     useEffect(() => {
         if (!userRef || !keyword) return
-        const fetchShareCode = async () => {
-            const code = await createRSSShareCode(userRef, 'subscription', decodedKeyword)
-            if (code) setShareLink(shareCodeURL(code))
-        }
-        fetchShareCode()
-    }, [userRef, keyword])
-
-    useEffect(() => {
-        if (!userRef || !keyword) return
-        const fetchData = async () => {
+        let cancelled = false
+        const run = async () => {
             const userResp = await getUserInfoFromServer(userRef)
-            if (userResp.code === 0 && userResp.data) {
-                setNickname(userResp.data.nickname || userResp.data.email?.split('@')[0] || '')
+            const owner = userResp.code === 0 ? userResp.data : undefined
+            const canonicalRef = owner?.nickname || userRef
+            if (owner) {
+                setNickname(owner.nickname || owner.email?.split('@')[0] || '')
+                setAvatar(owner.avatar || '')
             }
-            try {
-                const xmlResp = await fetch(rssLink)
-                setXml(await xmlResp.text())
-            } catch { /* keep default xml */ }
+            if (cancelled) return
+            setResolvedRef(canonicalRef)
+
+            const [code, xmlText] = await Promise.all([
+                createRSSShareCode(owner?.id || userRef, 'subscription', decodedKeyword),
+                fetch(`${API_URL}/rss/subscription/${canonicalRef}/${keyword}`)
+                    .then((resp) => resp.text())
+                    .catch(() => '<hello>World</hello>'),
+            ])
+            if (cancelled) return
+            if (code) setShareLink(shareCodeURL(code))
+            setXml(xmlText)
             setLoading(false)
         }
-        fetchData()
-    }, [userRef, keyword])
+        run()
+        return () => { cancelled = true }
+    }, [userRef, keyword, decodedKeyword])
 
     if (loading) return <Loading />
 
+    const rssLink = `${API_URL}/rss/subscription/${resolvedRef || userRef}/${keyword}`
     const finalLink = shareLink ?? rssLink
 
     return (
@@ -57,6 +63,7 @@ export default function ShareSubscriptionPage() {
                 tutorialTo={`/guide/apple-podcast?url=${encodeURIComponent(finalLink)}&type=subscription&title=${encodeURIComponent(`#${decodedKeyword}`)}`}
                 xml={xml}
                 coverMono="#"
+                avatarUrl={avatar}
             />
         </Header>
     )

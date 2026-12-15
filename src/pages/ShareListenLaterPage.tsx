@@ -11,38 +11,44 @@ export default function ShareListenLaterPage() {
     const { userName } = useParams()
     const userRef = userName || ''
     const [loading, setLoading] = useState(true)
+    const [resolvedRef, setResolvedRef] = useState(userRef)
     const [nickname, setNickname] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [xml, setXml] = useState('<hello>World</hello>')
     const [shareLink, setShareLink] = useState<string | null>(null)
-    const rssLink = `${API_URL}/rss/listenlater/${userRef}`
 
     useEffect(() => {
         if (!userRef) return
-        const fetchShareCode = async () => {
-            const code = await createRSSShareCode(userRef, 'listenlater', '')
-            if (code) setShareLink(shareCodeURL(code))
-        }
-        fetchShareCode()
-    }, [userRef])
-
-    useEffect(() => {
-        if (!userRef) return
-        const fetchData = async () => {
+        let cancelled = false
+        const run = async () => {
             const userResp = await getUserInfoFromServer(userRef)
-            if (userResp.code === 0 && userResp.data) {
-                setNickname(userResp.data.nickname || userResp.data.email?.split('@')[0] || '')
+            const owner = userResp.code === 0 ? userResp.data : undefined
+            const canonicalRef = owner?.nickname || userRef
+            if (owner) {
+                setNickname(owner.nickname || owner.email?.split('@')[0] || '')
+                setAvatar(owner.avatar || '')
             }
-            try {
-                const xmlResp = await fetch(rssLink)
-                setXml(await xmlResp.text())
-            } catch { /* keep default xml */ }
+            if (cancelled) return
+            setResolvedRef(canonicalRef)
+
+            const [code, xmlText] = await Promise.all([
+                createRSSShareCode(owner?.id || userRef, 'listenlater', ''),
+                fetch(`${API_URL}/rss/listenlater/${canonicalRef}`)
+                    .then((resp) => resp.text())
+                    .catch(() => '<hello>World</hello>'),
+            ])
+            if (cancelled) return
+            if (code) setShareLink(shareCodeURL(code))
+            setXml(xmlText)
             setLoading(false)
         }
-        fetchData()
+        run()
+        return () => { cancelled = true }
     }, [userRef])
 
     if (loading) return <Loading />
 
+    const rssLink = `${API_URL}/rss/listenlater/${resolvedRef || userRef}`
     const finalLink = shareLink ?? rssLink
 
     return (
@@ -56,6 +62,7 @@ export default function ShareListenLaterPage() {
                 tutorialTo={`/guide/apple-podcast?url=${encodeURIComponent(finalLink)}&type=listenlater&title=${encodeURIComponent(nickname ? `${nickname}'s Listen Later` : 'Listen Later')}`}
                 xml={xml}
                 coverMono={(nickname || 'L').trim().charAt(0).toUpperCase()}
+                avatarUrl={avatar}
             />
         </Header>
     )
