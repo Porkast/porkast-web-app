@@ -130,6 +130,11 @@ export const getUserSessionInfo = async (): Promise<UserInfo> => {
     return { userId: '', email: '', token: '' }
 }
 
+export const USER_SESSION_EVENT = 'porkast:session-updated';
+
 export const setUserSessionInfo = (userInfo: UserInfo): void => {
     localStorage.setItem('user_session', JSON.stringify(userInfo))
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(USER_SESSION_EVENT))
+    }
 }

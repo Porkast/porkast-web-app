@@ -32,6 +32,7 @@ export default function PlaylistPage() {
     const [loading, setLoading] = useState(true)
     const [isMyPage, setIsMyPage] = useState(false)
     const [nickname, setNickname] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [playlists, setPlaylists] = useState<UserPlaylistDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
 
@@ -45,6 +46,7 @@ export default function PlaylistPage() {
             ])
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+                setAvatar(userResp.data.avatar || '')
                 if (userResp.data.id && userResp.data.id === sessionUser.userId) {
                     setIsMyPage(true)
                 }
@@ -73,7 +75,7 @@ export default function PlaylistPage() {
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'P'}
                 title={`${nickname}'s Porkast Playlist`}
                 subtitle={`${nickname}@Porkast`}
-                bylineAvatar={{ name: nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar }}
                 bylineName={nickname}
                 meta={`${totalCount} playlist${totalCount === 1 ? '' : 's'}`}
                 actions={

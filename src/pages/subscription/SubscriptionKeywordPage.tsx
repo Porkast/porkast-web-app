@@ -25,6 +25,7 @@ export default function SubscriptionKeywordPage() {
     const [isMyPage, setIsMyPage] = useState(false)
     const [resolvedOwnerId, setResolvedOwnerId] = useState(userId || '')
     const [nickname, setNickname] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [itemList, setItemList] = useState<FeedItem[]>([])
     const [totalCount, setTotalCount] = useState(0)
 
@@ -50,6 +51,7 @@ export default function SubscriptionKeywordPage() {
             }
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+                setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
             }
@@ -109,7 +111,7 @@ export default function SubscriptionKeywordPage() {
                 coverMono="#"
                 title={`#${decodedKeyword}`}
                 subtitle={`Search keyword subscription · ${nickname}@Porkast`}
-                bylineAvatar={{ name: nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar }}
                 bylineName={nickname}
                 meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
                 actions={
