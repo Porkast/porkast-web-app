@@ -19,6 +19,7 @@ export default function SubscriptionPage() {
 
     const [loading, setLoading] = useState(true)
     const [nickname, setNickname] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [subscriptionList, setSubscriptionList] = useState<SubscriptionDataDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
     const [initialFeedItems, setInitialFeedItems] = useState<FeedItem[]>([])
@@ -34,6 +35,7 @@ export default function SubscriptionPage() {
             ])
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+                setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
             }
@@ -67,7 +69,7 @@ export default function SubscriptionPage() {
                 coverTag="Subscription"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'S'}
                 title={`${nickname}'s Subscription`}
-                bylineAvatar={{ name: nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar }}
                 bylineName={nickname}
                 meta={`${totalCount} keyword${totalCount === 1 ? '' : 's'}`}
             />

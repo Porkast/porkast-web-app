@@ -12,43 +12,51 @@ export default function SharePlaylistPage() {
     const { playlistId, userName } = useParams()
     const userRef = userName || ''
     const [loading, setLoading] = useState(true)
+    const [resolvedRef, setResolvedRef] = useState(userRef)
     const [playlistName, setPlaylistName] = useState('')
     const [nickname, setNickname] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [xml, setXml] = useState('<hello>World</hello>')
     const [shareLink, setShareLink] = useState<string | null>(null)
-    const rssLink = `${API_URL}/rss/playlist/${playlistId}/${userRef}`
 
     useEffect(() => {
         if (!playlistId || !userRef) return
-        const fetchShareCode = async () => {
-            const code = await createRSSShareCode(userRef, 'playlist', playlistId)
-            if (code) setShareLink(shareCodeURL(code))
-        }
-        fetchShareCode()
-    }, [playlistId, userRef])
-
-    useEffect(() => {
-        if (!playlistId || !userRef) return
-        const fetchData = async () => {
-            const plResp = await getPlaylistInfoById(playlistId)
+        let cancelled = false
+        const run = async () => {
+            const [plResp, userResp] = await Promise.all([
+                getPlaylistInfoById(playlistId),
+                getUserInfoFromServer(userRef),
+            ])
+            if (cancelled) return
             if (plResp.code === 0 && plResp.data) {
                 setPlaylistName(plResp.data.PlaylistName)
             }
-            const userResp = await getUserInfoFromServer(userRef)
-            if (userResp.code === 0 && userResp.data) {
-                setNickname(userResp.data.nickname || userResp.data.email?.split('@')[0] || '')
+            const owner = userResp.code === 0 ? userResp.data : undefined
+            const canonicalRef = owner?.nickname || userRef
+            if (owner) {
+                setNickname(owner.nickname || owner.email?.split('@')[0] || '')
+                setAvatar(owner.avatar || '')
             }
-            try {
-                const xmlResp = await fetch(rssLink)
-                setXml(await xmlResp.text())
-            } catch { /* keep default xml */ }
+            setResolvedRef(canonicalRef)
+
+            const [code, xmlText] = await Promise.all([
+                createRSSShareCode(owner?.id || userRef, 'playlist', playlistId),
+                fetch(`${API_URL}/rss/playlist/${playlistId}/${canonicalRef}`)
+                    .then((resp) => resp.text())
+                    .catch(() => '<hello>World</hello>'),
+            ])
+            if (cancelled) return
+            if (code) setShareLink(shareCodeURL(code))
+            setXml(xmlText)
             setLoading(false)
         }
-        fetchData()
+        run()
+        return () => { cancelled = true }
     }, [playlistId, userRef])
 
     if (loading) return <Loading />
 
+    const rssLink = `${API_URL}/rss/playlist/${playlistId}/${resolvedRef || userRef}`
     const finalLink = shareLink ?? rssLink
 
     return (
@@ -62,6 +70,7 @@ export default function SharePlaylistPage() {
                 tutorialTo={`/guide/apple-podcast?url=${encodeURIComponent(finalLink)}&type=playlist&title=${encodeURIComponent(playlistName || `${nickname}'s Playlist`)}`}
                 xml={xml}
                 coverMono={(playlistName || 'P').trim().charAt(0).toUpperCase()}
+                avatarUrl={avatar}
             />
         </Header>
     )

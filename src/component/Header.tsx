@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { getUserSessionInfo, isUserLoggedIn, userSignout } from '../libs/User'
+import { getUserSessionInfo, isUserLoggedIn, userSignout, USER_SESSION_EVENT } from '../libs/User'
 import { syncToServer } from '../libs/User'
 import type { ServerUserInfo } from '../libs/User'
 import { useEffect, useRef, useState } from 'react'
@@ -134,6 +134,12 @@ export default function Header(props: HeaderProps) {
             }
         }
         checkUserLogin()
+        const onSessionUpdated = async () => {
+            const info = await getUserSessionInfo()
+            setUserInfo({ ...info })
+        }
+        window.addEventListener(USER_SESSION_EVENT, onSessionUpdated)
+        return () => window.removeEventListener(USER_SESSION_EVENT, onSessionUpdated)
     }, [])
 
     const showSearchModal = () => {

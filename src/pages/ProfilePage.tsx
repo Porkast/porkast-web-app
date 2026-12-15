@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../component/Header'
 import { getUserSessionInfo, getUserInfoFromServer, updateNicknameToServer, setUserSessionInfo } from '../libs/User'
+import { compressAvatar, uploadAvatarBlob } from '../libs/Avatar'
 import { APPLE_SUBSCRIPTIONS_URL, formatKeywordUsage, formatTier, getUserMembershipStatus } from '../libs/Membership'
 import type { MembershipStatusResult } from '../types/membership'
 import Loading from '../component/Loading'
@@ -16,17 +17,29 @@ export default function ProfilePage() {
     const [saving, setSaving] = useState(false)
     const [message, setMessage] = useState({ text: '', type: '' })
     const [membership, setMembership] = useState<MembershipStatusResult | null>(null)
+    const [avatar, setAvatar] = useState('')
+    const [avatarPreview, setAvatarPreview] = useState('')
+    const [pendingAvatarBlob, setPendingAvatarBlob] = useState<Blob | null>(null)
+    const [avatarBusy, setAvatarBusy] = useState(false)
+    const [avatarMessage, setAvatarMessage] = useState({ text: '', type: '' })
+    const avatarInputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         const load = async () => {
             const session = await getUserSessionInfo()
             setEmail(session.email)
+            setAvatar(session.avatar || '')
             if (session.userId) {
                 const resp = await getUserInfoFromServer(session.userId)
                 if (resp.code === 0 && resp.data) {
                     const nick = resp.data.nickname || ''
                     setSavedNickname(nick)
                     setNicknameInput(nick)
+                    const serverAvatar = resp.data.avatar || ''
+                    setAvatar(serverAvatar)
+                    if (serverAvatar !== (session.avatar || '')) {
+                        setUserSessionInfo({ ...session, avatar: serverAvatar })
+                    }
                 }
                 const membershipStatus = await getUserMembershipStatus(session.userId)
                 setMembership(membershipStatus)
@@ -36,12 +49,57 @@ export default function ProfilePage() {
         load()
     }, [])
 
+    const onPickAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        setAvatarMessage({ text: '', type: '' })
+        if (!file.type.startsWith('image/')) {
+            setAvatarMessage({ text: 'Please choose an image file', type: 'error' })
+            return
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            setAvatarMessage({ text: 'Image is too large (max 10MB)', type: 'error' })
+            return
+        }
+        setAvatarBusy(true)
+        try {
+            const blob = await compressAvatar(file)
+            if (avatarPreview) URL.revokeObjectURL(avatarPreview)
+            setPendingAvatarBlob(blob)
+            setAvatarPreview(URL.createObjectURL(blob))
+        } catch (err) {
+            setAvatarMessage({ text: err instanceof Error ? err.message : 'Failed to read image', type: 'error' })
+        }
+        setAvatarBusy(false)
+    }
+
+    const onUploadAvatar = async () => {
+        if (!pendingAvatarBlob) return
+        setAvatarBusy(true)
+        setAvatarMessage({ text: '', type: '' })
+        const resp = await uploadAvatarBlob(pendingAvatarBlob)
+        if (resp.code === 0 && resp.data?.avatar) {
+            const url = resp.data.avatar
+            setAvatar(url)
+            if (avatarPreview) URL.revokeObjectURL(avatarPreview)
+            setAvatarPreview('')
+            setPendingAvatarBlob(null)
+            const session = await getUserSessionInfo()
+            setUserSessionInfo({ ...session, avatar: url })
+            setAvatarMessage({ text: 'Avatar updated!', type: 'success' })
+        } else {
+            setAvatarMessage({ text: resp.msg || 'Failed to update avatar', type: 'error' })
+        }
+        setAvatarBusy(false)
+    }
+
     const onSave = async (e: React.FormEvent) => {
         e.preventDefault()
         setSaving(true)
         setMessage({ text: '', type: '' })
 
-        const trimmed = nicknameInput.trim().toLowerCase()
+        const trimmed = nicknameInput.trim()
         if (trimmed !== '' && !NICKNAME_PATTERN.test(trimmed)) {
             setMessage({ text: 'Nickname may not contain spaces or URL-reserved characters, and is limited to 32 characters', type: 'error' })
             setSaving(false)
@@ -115,6 +173,59 @@ export default function ProfilePage() {
 
                     <div className="text-xs text-[var(--pk-ink-3)] text-center mt-4">
                         Leave empty and save to clear your nickname (share links fall back to a long user ID)
+                    </div>
+                </div>
+
+                <div className="pk-panel pk-form-panel mt-5">
+                    <div className="pk-eyebrow mb-3">
+                        <span className="pk-eyebrow-dot" aria-hidden="true" />
+                        Avatar
+                    </div>
+                    <div className="flex items-center gap-4 flex-wrap">
+                        <div className="pk-acct-av" style={{ width: 72, height: 72, flex: '0 0 72px', fontSize: 26 }}>
+                            {avatarPreview || avatar ? (
+                                <img src={avatarPreview || avatar} alt="" referrerPolicy="no-referrer" />
+                            ) : (
+                                (savedNickname || email || 'P').trim().charAt(0).toUpperCase()
+                            )}
+                        </div>
+                        <div className="flex-1 min-w-[220px]">
+                            <div className="text-sm text-[var(--pk-ink-2)]">
+                                JPG / PNG / WebP. The image is center-cropped to a square and compressed before uploading.
+                            </div>
+                            {avatarMessage.text && (
+                                <div className={`mt-3 p-2.5 rounded-lg text-sm ${avatarMessage.type === 'error' ? 'bg-[#cf7a6a]/10 text-[#e4a294]' : 'bg-[#93b07e]/10 text-[#b8d1a5]'}`}>
+                                    {avatarMessage.text}
+                                </div>
+                            )}
+                            <div className="flex flex-wrap gap-3 mt-3">
+                                <input
+                                    ref={avatarInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    className="hidden"
+                                    onChange={onPickAvatarFile}
+                                />
+                                <button
+                                    type="button"
+                                    className="pk-pill pk-pill--ghost pk-pill--sm"
+                                    onClick={() => avatarInputRef.current?.click()}
+                                    disabled={avatarBusy}
+                                >
+                                    Choose image
+                                </button>
+                                {pendingAvatarBlob && (
+                                    <button
+                                        type="button"
+                                        className="pk-pill pk-pill--sm"
+                                        onClick={onUploadAvatar}
+                                        disabled={avatarBusy}
+                                    >
+                                        {avatarBusy ? <span className="loading loading-spinner loading-xs"></span> : 'Save avatar'}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
 

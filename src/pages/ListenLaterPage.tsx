@@ -24,6 +24,7 @@ export default function ListenLaterPage() {
     const [isMyPage, setIsMyPage] = useState(false)
     const [resolvedOwnerId, setResolvedOwnerId] = useState(userId || '')
     const [nickname, setNickname] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [itemList, setItemList] = useState<UserListenLaterDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
 
@@ -48,6 +49,7 @@ export default function ListenLaterPage() {
             }
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+                setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
             }
@@ -106,7 +108,7 @@ export default function ListenLaterPage() {
                 coverTag="Listen Later"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'L'}
                 title={title}
-                bylineAvatar={{ name: nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar }}
                 bylineName={nickname}
                 meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
                 actions={

@@ -12,6 +12,7 @@ type RssSourceViewProps = {
     tutorialTo: string
     xml: string
     coverMono?: string
+    avatarUrl?: string
 }
 
 const xmlViewerCustomTheme = {
@@ -43,6 +44,7 @@ export default function RssSourceView({
     tutorialTo,
     xml,
     coverMono,
+    avatarUrl,
 }: RssSourceViewProps) {
     return (
         <>
@@ -51,7 +53,7 @@ export default function RssSourceView({
                 coverMono={coverMono || (byline || 'P').trim().charAt(0).toUpperCase()}
                 title={title}
                 subtitle="Share this stream with any podcast player using the RSS link below."
-                bylineAvatar={{ name: byline }}
+                bylineAvatar={{ name: byline, imageUrl: avatarUrl }}
                 bylineName={byline}
                 meta="RSS source"
             />
