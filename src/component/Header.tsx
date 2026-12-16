@@ -3,6 +3,7 @@ import { getUserSessionInfo, isUserLoggedIn, userSignout } from '../libs/User'
 import { syncToServer } from '../libs/User'
 import type { ServerUserInfo } from '../libs/User'
 import { useEffect, useRef, useState } from 'react'
+import { getUserMembershipStatus } from '../libs/Membership'
 import Footer from './Footer'
 
 type HeaderProps = {
@@ -115,6 +116,7 @@ export default function Header(props: HeaderProps) {
     const [isLogin, setIsLogin] = useState(false)
     const [userInfo, setUserInfo] = useState<UserInfo>()
     const [drawerOpen, setDrawerOpen] = useState(false)
+    const [showUpgradePromo, setShowUpgradePromo] = useState(true)
 
     useEffect(() => {
         const checkUserLogin = async () => {
@@ -216,6 +218,25 @@ export default function Header(props: HeaderProps) {
     }, [location.pathname])
 
     const userId = userInfo?.userId || ''
+
+    useEffect(() => {
+        let cancelled = false
+        const checkMembership = async () => {
+            if (!isLogin || !userId) {
+                setShowUpgradePromo(true)
+                return
+            }
+            const status = await getUserMembershipStatus(userId)
+            if (cancelled) return
+            // Hide the upgrade promo once the user is on any active paid plan
+            setShowUpgradePromo(!(status.isActive && status.tier !== 'free'))
+        }
+        checkMembership()
+        return () => {
+            cancelled = true
+        }
+    }, [isLogin, userId, location.pathname])
+
     const displayName = isLogin
         ? (userInfo?.username || userInfo?.email?.split('@')[0] || 'Listener')
         : 'Guest'
@@ -306,11 +327,13 @@ export default function Header(props: HeaderProps) {
                     {renderAccount()}
                     {renderNav(false)}
 
-                    <div className="pk-promo">
-                        <h3>Porkast Plus</h3>
-                        <p>More keyword subscriptions, real-time updates and priority crawling.</p>
-                        <Link to="/pricing" className="pk-promo-btn">Upgrade</Link>
-                    </div>
+                    {showUpgradePromo ? (
+                        <div className="pk-promo">
+                            <h3>Porkast Plus</h3>
+                            <p>More keyword subscriptions, real-time updates and priority crawling.</p>
+                            <Link to="/pricing" className="pk-promo-btn">Upgrade</Link>
+                        </div>
+                    ) : null}
 
                     <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
                         <li>
@@ -375,11 +398,13 @@ export default function Header(props: HeaderProps) {
                         </div>
                         {renderAccount()}
                         {renderNav(true)}
-                        <div className="pk-promo">
-                            <h3>Porkast Plus</h3>
-                            <p>More keyword subscriptions, real-time updates and priority crawling.</p>
-                            <Link to="/pricing" className="pk-promo-btn" onClick={() => setDrawerOpen(false)}>Upgrade</Link>
-                        </div>
+                        {showUpgradePromo ? (
+                            <div className="pk-promo">
+                                <h3>Porkast Plus</h3>
+                                <p>More keyword subscriptions, real-time updates and priority crawling.</p>
+                                <Link to="/pricing" className="pk-promo-btn" onClick={() => setDrawerOpen(false)}>Upgrade</Link>
+                            </div>
+                        ) : null}
                         <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
                             <li>
                                 <Link to={isLogin ? '/profile' : '/signin'} className="pk-rail-item" onClick={() => setDrawerOpen(false)}>
