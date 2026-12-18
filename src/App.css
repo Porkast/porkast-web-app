@@ -364,9 +364,13 @@ button {
   background: var(--pk-surface-1);
 }
 
-.pk-promo {
-  margin: auto 16px 18px;
+.pk-rail-foot {
   margin-top: auto;
+  padding-top: 16px;
+}
+
+.pk-promo {
+  margin: 0 16px 18px;
   padding: 16px;
   border-radius: 16px;
   background: var(--pk-gradient-promo);
