@@ -116,23 +116,30 @@ export default function Header(props: HeaderProps) {
     const [isLogin, setIsLogin] = useState(false)
     const [userInfo, setUserInfo] = useState<UserInfo>()
     const [drawerOpen, setDrawerOpen] = useState(false)
-    const [showUpgradePromo, setShowUpgradePromo] = useState(true)
+    // Keep the promo hidden by default so paid users never see it flash while
+    // the async auth / membership checks are still in flight.
+    const [showUpgradePromo, setShowUpgradePromo] = useState(false)
+    const [authChecked, setAuthChecked] = useState(false)
 
     useEffect(() => {
         const checkUserLogin = async () => {
-            const isUserLogin = await isUserLoggedIn()
-            setIsLogin(isUserLogin)
-            if (isUserLogin) {
-                const info = await getUserSessionInfo()
-                setUserInfo(info)
-                const serverUserInfo: ServerUserInfo = {
-                    id: info?.userId,
-                    email: info?.email,
-                    nickname: info?.username,
-                    avatar: info?.avatar,
-                    token: info?.token,
+            try {
+                const isUserLogin = await isUserLoggedIn()
+                setIsLogin(isUserLogin)
+                if (isUserLogin) {
+                    const info = await getUserSessionInfo()
+                    setUserInfo(info)
+                    const serverUserInfo: ServerUserInfo = {
+                        id: info?.userId,
+                        email: info?.email,
+                        nickname: info?.username,
+                        avatar: info?.avatar,
+                        token: info?.token,
+                    }
+                    syncToServer(serverUserInfo)
                 }
-                syncToServer(serverUserInfo)
+            } finally {
+                setAuthChecked(true)
             }
         }
         checkUserLogin()
@@ -226,12 +233,15 @@ export default function Header(props: HeaderProps) {
     const userId = userInfo?.userId || ''
 
     useEffect(() => {
+        // Wait until the auth check has resolved, otherwise signed-in paid users
+        // briefly render the promo before we know who they are.
+        if (!authChecked) return
+        if (!isLogin || !userId) {
+            setShowUpgradePromo(true)
+            return
+        }
         let cancelled = false
         const checkMembership = async () => {
-            if (!isLogin || !userId) {
-                setShowUpgradePromo(true)
-                return
-            }
             const status = await getUserMembershipStatus(userId)
             if (cancelled) return
             // Hide the upgrade promo once the user is on any active paid plan
@@ -241,7 +251,7 @@ export default function Header(props: HeaderProps) {
         return () => {
             cancelled = true
         }
-    }, [isLogin, userId, location.pathname])
+    }, [authChecked, isLogin, userId])
 
     const displayName = isLogin
         ? (userInfo?.username || userInfo?.email?.split('@')[0] || 'Listener')
@@ -333,30 +343,32 @@ export default function Header(props: HeaderProps) {
                     {renderAccount()}
                     {renderNav(false)}
 
-                    {showUpgradePromo ? (
-                        <div className="pk-promo">
-                            <h3>Porkast Plus</h3>
-                            <p>More keyword subscriptions, real-time updates and priority crawling.</p>
-                            <Link to="/pricing" className="pk-promo-btn">Upgrade</Link>
-                        </div>
-                    ) : null}
-
-                    <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
-                        <li>
-                            <Link to={isLogin ? '/profile' : '/signin'} className={`pk-rail-item ${isActive('/profile') ? 'is-active' : ''}`}>
-                                <ProfileIcon />
-                                <span className="pk-lbl">{isLogin ? 'Profile' : 'Sign In'}</span>
-                            </Link>
-                        </li>
-                        {isLogin ? (
-                            <li>
-                                <button type="button" className="pk-rail-item" onClick={handleLogout}>
-                                    <LogOutIcon />
-                                    <span className="pk-lbl">Sign Out</span>
-                                </button>
-                            </li>
+                    <div className="pk-rail-foot">
+                        {showUpgradePromo ? (
+                            <div className="pk-promo">
+                                <h3>Porkast Plus</h3>
+                                <p>More keyword subscriptions, real-time updates and priority crawling.</p>
+                                <Link to="/pricing" className="pk-promo-btn">Upgrade</Link>
+                            </div>
                         ) : null}
-                    </ul>
+
+                        <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
+                            <li>
+                                <Link to={isLogin ? '/profile' : '/signin'} className={`pk-rail-item ${isActive('/profile') ? 'is-active' : ''}`}>
+                                    <ProfileIcon />
+                                    <span className="pk-lbl">{isLogin ? 'Profile' : 'Sign In'}</span>
+                                </Link>
+                            </li>
+                            {isLogin ? (
+                                <li>
+                                    <button type="button" className="pk-rail-item" onClick={handleLogout}>
+                                        <LogOutIcon />
+                                        <span className="pk-lbl">Sign Out</span>
+                                    </button>
+                                </li>
+                            ) : null}
+                        </ul>
+                    </div>
                 </aside>
 
                 {/* ================= MAIN COLUMN ================= */}
@@ -404,29 +416,31 @@ export default function Header(props: HeaderProps) {
                         </div>
                         {renderAccount()}
                         {renderNav(true)}
-                        {showUpgradePromo ? (
-                            <div className="pk-promo">
-                                <h3>Porkast Plus</h3>
-                                <p>More keyword subscriptions, real-time updates and priority crawling.</p>
-                                <Link to="/pricing" className="pk-promo-btn" onClick={() => setDrawerOpen(false)}>Upgrade</Link>
-                            </div>
-                        ) : null}
-                        <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
-                            <li>
-                                <Link to={isLogin ? '/profile' : '/signin'} className="pk-rail-item" onClick={() => setDrawerOpen(false)}>
-                                    <ProfileIcon />
-                                    <span className="pk-lbl">{isLogin ? 'Profile' : 'Sign In'}</span>
-                                </Link>
-                            </li>
-                            {isLogin ? (
-                                <li>
-                                    <button type="button" className="pk-rail-item" onClick={handleLogout}>
-                                        <LogOutIcon />
-                                        <span className="pk-lbl">Sign Out</span>
-                                    </button>
-                                </li>
+                        <div className="pk-rail-foot">
+                            {showUpgradePromo ? (
+                                <div className="pk-promo">
+                                    <h3>Porkast Plus</h3>
+                                    <p>More keyword subscriptions, real-time updates and priority crawling.</p>
+                                    <Link to="/pricing" className="pk-promo-btn" onClick={() => setDrawerOpen(false)}>Upgrade</Link>
+                                </div>
                             ) : null}
-                        </ul>
+                            <ul className="pk-rail-nav" style={{ marginTop: 0 }}>
+                                <li>
+                                    <Link to={isLogin ? '/profile' : '/signin'} className="pk-rail-item" onClick={() => setDrawerOpen(false)}>
+                                        <ProfileIcon />
+                                        <span className="pk-lbl">{isLogin ? 'Profile' : 'Sign In'}</span>
+                                    </Link>
+                                </li>
+                                {isLogin ? (
+                                    <li>
+                                        <button type="button" className="pk-rail-item" onClick={handleLogout}>
+                                            <LogOutIcon />
+                                            <span className="pk-lbl">Sign Out</span>
+                                        </button>
+                                    </li>
+                                ) : null}
+                            </ul>
+                        </div>
                     </aside>
                 </>
             ) : null}
