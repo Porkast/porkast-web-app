@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { USER_SESSION_UPDATED_EVENT, getUserSessionInfo, isUserLoggedIn, refreshSessionUserFromServer, userSignout } from '../libs/User'
+import { getUserSessionInfo, isUserLoggedIn, refreshSessionUserFromServer, userSignout, USER_SESSION_EVENT } from '../libs/User'
 import { syncToServer } from '../libs/User'
 import type { ServerUserInfo } from '../libs/User'
 import { useEffect, useRef, useState } from 'react'
@@ -145,6 +145,12 @@ export default function Header(props: HeaderProps) {
             }
         }
         checkUserLogin()
+        const onSessionUpdated = async () => {
+            const info = await getUserSessionInfo()
+            setUserInfo({ ...info })
+        }
+        window.addEventListener(USER_SESSION_EVENT, onSessionUpdated)
+        return () => window.removeEventListener(USER_SESSION_EVENT, onSessionUpdated)
     }, [])
 
     const showSearchModal = () => {
@@ -206,25 +212,6 @@ export default function Header(props: HeaderProps) {
         if (props.title && props.title.length > 0) {
             setHeaderTitle(props.title)
         }
-    }, [])
-
-    useEffect(() => {
-        const getUserInfo = async () => {
-            const info = await getUserSessionInfo()
-            setUserInfo(info)
-        }
-        getUserInfo()
-        const onSessionUpdated = (event: Event) => {
-            const detail = (event as CustomEvent<UserInfo>).detail
-            if (detail) {
-                setUserInfo(detail)
-                setIsLogin(Boolean(detail.userId))
-            } else {
-                getUserInfo()
-            }
-        }
-        window.addEventListener(USER_SESSION_UPDATED_EVENT, onSessionUpdated)
-        return () => window.removeEventListener(USER_SESSION_UPDATED_EVENT, onSessionUpdated)
     }, [])
 
     useEffect(() => {

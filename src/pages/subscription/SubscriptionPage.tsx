@@ -19,7 +19,7 @@ export default function SubscriptionPage() {
 
     const [loading, setLoading] = useState(true)
     const [nickname, setNickname] = useState('')
-    const [ownerAvatar, setOwnerAvatar] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [subscriptionList, setSubscriptionList] = useState<SubscriptionDataDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
     const [initialFeedItems, setInitialFeedItems] = useState<FeedItem[]>([])
@@ -35,10 +35,10 @@ export default function SubscriptionPage() {
             ])
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
-                setOwnerAvatar(userResp.data.avatar || '')
+                setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
-                setOwnerAvatar('')
+                setAvatar('')
             }
             if (subResp.code === 0) {
                 setSubscriptionList(subResp.data)
@@ -67,12 +67,12 @@ export default function SubscriptionPage() {
     return (
         <Header title="Subscription">
             <PageHero
-                coverImage={ownerAvatar || undefined}
+                coverImage={avatar || undefined}
                 coverTag="Subscription"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'S'}
                 coverGeneratedSeed={userId || nickname}
                 title={`${nickname}'s Subscription`}
-                bylineAvatar={{ name: nickname, imageUrl: ownerAvatar, allowGenerated: true, seedKey: userId || nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: userId || nickname }}
                 bylineName={nickname}
                 meta={`${totalCount} keyword${totalCount === 1 ? '' : 's'}`}
             />

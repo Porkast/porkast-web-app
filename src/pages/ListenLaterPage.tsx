@@ -24,7 +24,7 @@ export default function ListenLaterPage() {
     const [isMyPage, setIsMyPage] = useState(false)
     const [resolvedOwnerId, setResolvedOwnerId] = useState(userId || '')
     const [nickname, setNickname] = useState('')
-    const [ownerAvatar, setOwnerAvatar] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [itemList, setItemList] = useState<UserListenLaterDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
 
@@ -49,10 +49,10 @@ export default function ListenLaterPage() {
             }
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
-                setOwnerAvatar(userResp.data.avatar || '')
+                setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
-                setOwnerAvatar('')
+                setAvatar('')
             }
             if (llResp.code === 0) {
                 setItemList(llResp.data)
@@ -104,12 +104,12 @@ export default function ListenLaterPage() {
     return (
         <Header title="Listen Later">
             <PageHero
-                coverImage={ownerAvatar || undefined}
+                coverImage={avatar || undefined}
                 coverTag="Listen Later"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'L'}
                 coverGeneratedSeed={userId || nickname}
                 title={title}
-                bylineAvatar={{ name: nickname, imageUrl: ownerAvatar, allowGenerated: true, seedKey: resolvedOwnerId || userId || nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: resolvedOwnerId || userId || nickname }}
                 bylineName={nickname}
                 meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
                 actions={

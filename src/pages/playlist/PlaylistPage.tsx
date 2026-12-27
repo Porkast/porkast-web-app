@@ -25,7 +25,7 @@ export default function PlaylistPage() {
     const [loading, setLoading] = useState(true)
     const [isMyPage, setIsMyPage] = useState(false)
     const [nickname, setNickname] = useState('')
-    const [ownerAvatar, setOwnerAvatar] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [playlists, setPlaylists] = useState<UserPlaylistDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
 
@@ -39,13 +39,13 @@ export default function PlaylistPage() {
             ])
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
-                setOwnerAvatar(userResp.data.avatar || '')
+                setAvatar(userResp.data.avatar || '')
                 if (userResp.data.id && userResp.data.id === sessionUser.userId) {
                     setIsMyPage(true)
                 }
             } else {
                 setNickname(userId || 'Listener')
-                setOwnerAvatar('')
+                setAvatar('')
             }
             if (plResp.code === 0) {
                 setPlaylists(plResp.data || [])
@@ -65,13 +65,13 @@ export default function PlaylistPage() {
     return (
         <Header title="Playlist">
             <PageHero
-                coverImage={ownerAvatar || undefined}
+                coverImage={avatar || undefined}
                 coverTag="Playlist"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'P'}
                 coverGeneratedSeed={userId || nickname}
                 title={`${nickname}'s Porkast Playlist`}
                 subtitle={`${nickname}@Porkast`}
-                bylineAvatar={{ name: nickname, imageUrl: ownerAvatar, allowGenerated: true, seedKey: userId || nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: userId || nickname }}
                 bylineName={nickname}
                 meta={`${totalCount} playlist${totalCount === 1 ? '' : 's'}`}
                 actions={

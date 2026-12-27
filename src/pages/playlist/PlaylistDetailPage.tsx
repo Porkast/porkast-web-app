@@ -25,7 +25,7 @@ export default function PlaylistDetailPage() {
     const [isMyPage, setIsMyPage] = useState(false)
     const [resolvedOwnerId, setResolvedOwnerId] = useState(userId || '')
     const [nickname, setNickname] = useState('')
-    const [ownerAvatar, setOwnerAvatar] = useState('')
+    const [avatar, setAvatar] = useState('')
     const [playlistInfo, setPlaylistInfo] = useState<UserPlaylistDto | null>(null)
     const [itemList, setItemList] = useState<FeedItem[]>([])
     const [totalCount, setTotalCount] = useState(0)
@@ -52,10 +52,10 @@ export default function PlaylistDetailPage() {
             }
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
-                setOwnerAvatar(userResp.data.avatar || '')
+                setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
-                setOwnerAvatar('')
+                setAvatar('')
             }
             if (plResp.code === 0 && plResp.data) {
                 setPlaylistInfo(plResp.data)
@@ -118,7 +118,7 @@ export default function PlaylistDetailPage() {
                 coverMono={playlistTitle.trim().charAt(0).toUpperCase() || 'P'}
                 title={playlistTitle}
                 subtitle={descriptionText || undefined}
-                bylineAvatar={{ name: nickname, imageUrl: ownerAvatar, allowGenerated: true, seedKey: resolvedOwnerId || userId || nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: resolvedOwnerId || userId || nickname }}
                 bylineName={<span>By {nickname}</span>}
                 meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
                 actions={
