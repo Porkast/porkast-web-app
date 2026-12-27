@@ -19,6 +19,7 @@ export default function SubscriptionPage() {
 
     const [loading, setLoading] = useState(true)
     const [nickname, setNickname] = useState('')
+    const [ownerAvatar, setOwnerAvatar] = useState('')
     const [subscriptionList, setSubscriptionList] = useState<SubscriptionDataDto[]>([])
     const [totalCount, setTotalCount] = useState(0)
     const [initialFeedItems, setInitialFeedItems] = useState<FeedItem[]>([])
@@ -34,8 +35,10 @@ export default function SubscriptionPage() {
             ])
             if (userResp.code === 0 && userResp.data) {
                 setNickname(getTempNickname(userResp.data) || userId || 'Listener')
+                setOwnerAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
+                setOwnerAvatar('')
             }
             if (subResp.code === 0) {
                 setSubscriptionList(subResp.data)
@@ -64,23 +67,29 @@ export default function SubscriptionPage() {
     return (
         <Header title="Subscription">
             <PageHero
+                coverImage={ownerAvatar || undefined}
                 coverTag="Subscription"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'S'}
+                coverGeneratedSeed={userId || nickname}
                 title={`${nickname}'s Subscription`}
-                bylineAvatar={{ name: nickname }}
+                bylineAvatar={{ name: nickname, imageUrl: ownerAvatar, allowGenerated: true, seedKey: userId || nickname }}
                 bylineName={nickname}
                 meta={`${totalCount} keyword${totalCount === 1 ? '' : 's'}`}
             />
 
             <section className="pk-tracks">
                 {subscriptionList.length > 0 ? (
-                    subscriptionList.map((item, index) => (
-                        <SubscriptionKeywordCard
-                            key={item.Id || item.Keyword || index}
-                            item={item}
-                            userId={userId!}
-                        />
-                    ))
+                    <div className="pk-poster-row" role="list" aria-label="Keyword subscriptions">
+                        {subscriptionList.map((item, index) => (
+                            <div role="listitem" key={item.Id || item.Keyword || index} className="pk-poster-row-item">
+                                <SubscriptionKeywordCard
+                                    item={item}
+                                    userId={userId!}
+                                    index={(page - 1) * SUBSCRIPTION_LIST_PAGE_SIZE + index + 1}
+                                />
+                            </div>
+                        ))}
+                    </div>
                 ) : (
                     <div className="pk-empty">No keyword subscriptions yet.</div>
                 )}

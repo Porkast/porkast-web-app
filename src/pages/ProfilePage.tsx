@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../component/Header'
-import { getUserSessionInfo, getUserInfoFromServer, updateNicknameToServer, setUserSessionInfo } from '../libs/User'
+import { UserAvatar } from '../component/AvatarArtwork'
+import { getUserSessionInfo, getUserInfoFromServer, updateAvatarToServer, updateNicknameToServer, setUserSessionInfo } from '../libs/User'
 import { APPLE_SUBSCRIPTIONS_URL, formatKeywordUsage, formatTier, getUserMembershipStatus } from '../libs/Membership'
 import type { MembershipStatusResult } from '../types/membership'
 import Loading from '../component/Loading'
@@ -11,8 +12,13 @@ const NICKNAME_PATTERN = /^[^\s%/?#&=+]{1,32}$/u
 export default function ProfilePage() {
     const [loading, setLoading] = useState(true)
     const [email, setEmail] = useState('')
+    const [userId, setUserId] = useState('')
     const [nicknameInput, setNicknameInput] = useState('')
     const [savedNickname, setSavedNickname] = useState('')
+    const [avatarInput, setAvatarInput] = useState('')
+    const [savedAvatar, setSavedAvatar] = useState('')
+    const [savingAvatar, setSavingAvatar] = useState(false)
+    const [avatarMessage, setAvatarMessage] = useState({ text: '', type: '' })
     const [saving, setSaving] = useState(false)
     const [message, setMessage] = useState({ text: '', type: '' })
     const [membership, setMembership] = useState<MembershipStatusResult | null>(null)
@@ -21,12 +27,16 @@ export default function ProfilePage() {
         const load = async () => {
             const session = await getUserSessionInfo()
             setEmail(session.email)
+            setUserId(session.userId)
             if (session.userId) {
                 const resp = await getUserInfoFromServer(session.userId)
                 if (resp.code === 0 && resp.data) {
                     const nick = resp.data.nickname || ''
                     setSavedNickname(nick)
                     setNicknameInput(nick)
+                    const avatar = resp.data.avatar || ''
+                    setSavedAvatar(avatar)
+                    setAvatarInput(avatar)
                 }
                 const membershipStatus = await getUserMembershipStatus(session.userId)
                 setMembership(membershipStatus)
@@ -35,6 +45,28 @@ export default function ProfilePage() {
         }
         load()
     }, [])
+
+    const onSaveAvatar = async (clear: boolean = false) => {
+        const trimmed = clear ? '' : avatarInput.trim()
+        setAvatarMessage({ text: '', type: '' })
+        if (trimmed !== '' && !/^(https?:\/\/|\/)/i.test(trimmed)) {
+            setAvatarMessage({ text: 'Avatar URL must start with http://, https:// or /', type: 'error' })
+            return
+        }
+        setSavingAvatar(true)
+        const resp = await updateAvatarToServer(trimmed)
+        if (resp.code === 0) {
+            const nextAvatar = resp.data?.avatar ?? trimmed
+            setSavedAvatar(nextAvatar)
+            setAvatarInput(nextAvatar)
+            const session = await getUserSessionInfo()
+            setUserSessionInfo({ ...session, avatar: nextAvatar })
+            setAvatarMessage({ text: nextAvatar ? 'Avatar updated!' : 'Avatar removed. Using generated avatar.', type: 'success' })
+        } else {
+            setAvatarMessage({ text: resp.message || 'Failed to update avatar', type: 'error' })
+        }
+        setSavingAvatar(false)
+    }
 
     const onSave = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -88,6 +120,67 @@ export default function ProfilePage() {
                             {message.text}
                         </div>
                     )}
+
+                    <div className="pk-profile-avatar-block">
+                        <div className="pk-profile-avatar">
+                            <UserAvatar
+                                imageUrl={savedAvatar}
+                                name={savedNickname || nicknameInput || email.split('@')[0] || 'P'}
+                                seedKey={userId || savedNickname || email}
+                                allowGenerated
+                                alt="Profile avatar"
+                            />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div className="pk-eyebrow mb-2">
+                                <span className="pk-eyebrow-dot" aria-hidden="true" />
+                                Avatar
+                            </div>
+                            <p className="text-xs text-[var(--pk-ink-3)] mb-3">
+                                {savedAvatar
+                                    ? 'Shown across your Porkast pages. Leave empty to use your generated avatar background.'
+                                    : 'No avatar set — showing your personal generated avatar background.'}
+                            </p>
+                            {avatarMessage.text && (
+                                <div className={`mb-3 p-2.5 rounded-lg text-xs ${avatarMessage.type === 'error' ? 'bg-[#cf7a6a]/10 text-[#e4a294]' : 'bg-[#93b07e]/10 text-[#b8d1a5]'}`}>
+                                    {avatarMessage.text}
+                                </div>
+                            )}
+                            <div className="space-y-3">
+                                <div>
+                                    <label className="label">
+                                        <span className="label-text">Avatar image URL</span>
+                                    </label>
+                                    <input
+                                        type="url"
+                                        value={avatarInput}
+                                        onChange={(e) => setAvatarInput(e.target.value)}
+                                        placeholder="https://example.com/avatar.png"
+                                        className="input input-bordered w-full"
+                                        maxLength={2048}
+                                    />
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        className="pk-pill pk-pill--sm"
+                                        onClick={() => onSaveAvatar(false)}
+                                        disabled={savingAvatar}
+                                    >
+                                        {savingAvatar ? <span className="loading loading-spinner loading-xs"></span> : 'Save avatar'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="pk-pill pk-pill--ghost pk-pill--sm"
+                                        onClick={() => onSaveAvatar(true)}
+                                        disabled={savingAvatar || savedAvatar === ''}
+                                    >
+                                        Use generated
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <form onSubmit={onSave} className="space-y-4">
                         <div>
