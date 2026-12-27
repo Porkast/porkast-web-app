@@ -273,11 +273,57 @@ button {
   font-weight: 700;
   text-transform: uppercase;
 }
-.pk-acct-av img {
+.pk-acct-av > img,
+.pk-acct-av > svg,
+.pk-acct-av > span {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.pk-avatar-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-transform: uppercase;
+}
+.pk-profile-avatar-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+.pk-profile-avatar {
+  flex: 0 0 96px;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pk-surface-2);
+  box-shadow: var(--pk-ring-hi);
+  color: var(--pk-ink-1);
+  font-size: 36px;
+  font-weight: 700;
+}
+.pk-profile-avatar > img,
+.pk-profile-avatar > svg,
+.pk-profile-avatar > span {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 560px) {
+  .pk-profile-avatar-block {
+    flex-direction: column;
+  }
 }
 
 .pk-acct-txt {
@@ -532,7 +578,8 @@ button {
   background: var(--pk-gradient-cover);
   box-shadow: var(--pk-shadow-soft), var(--pk-ring-hi);
 }
-.pk-hero-cover img {
+.pk-hero-cover img,
+.pk-hero-cover > .pk-cover-art {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -639,7 +686,9 @@ button {
   font-weight: 700;
   text-transform: uppercase;
 }
-.pk-byline-av img {
+.pk-byline-av > img,
+.pk-byline-av > svg,
+.pk-byline-av > span {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1065,70 +1114,266 @@ a.pk-row-desc:hover {
   font-size: 14px;
 }
 
-/* keyword cards */
-.pk-kw-card {
-  position: relative;
-  width: 100%;
-  margin-bottom: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--pk-hairline);
-  background: var(--pk-surface-1);
-  transition: border-color 0.2s var(--pk-ease), background-color 0.2s var(--pk-ease);
-}
-.pk-kw-card:hover {
-  border-color: var(--pk-hairline-2);
-  background: var(--pk-surface-2);
-}
-.pk-kw-top {
+/* keyword poster cards — horizontal row */
+.pk-poster-row {
   display: flex;
+  align-items: stretch;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 4px;
+  padding: 6px 4px 18px;
+  -webkit-overflow-scrolling: touch;
+}
+.pk-poster-row-item {
+  flex: 0 0 auto;
+  width: clamp(236px, 74vw, 296px);
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.pk-poster-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 28px;
+  border: 1px solid var(--pk-hairline);
+  background: #1a1512;
+  box-shadow: 0 18px 34px -24px rgba(0, 0, 0, 0.95), var(--pk-ring-hi);
+  transition: transform 0.22s var(--pk-ease), border-color 0.22s var(--pk-ease),
+    box-shadow 0.22s var(--pk-ease);
+}
+.pk-poster-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--pk-hairline-2);
+  box-shadow: 0 24px 42px -24px rgba(0, 0, 0, 0.98), var(--pk-ring-hi);
+}
+
+.pk-poster-art {
+  position: relative;
+  margin: 8px 8px 0;
+  aspect-ratio: 0.95;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.pk-poster-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pk-poster-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  padding: 16px 52px 16px 16px;
-  border-radius: 12px;
+  padding: 18px;
+  border-radius: 22px;
   outline: none;
   text-decoration: none;
+  color: rgb(28, 26, 51);
 }
-.pk-kw-icon {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+.pk-poster-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding-right: 36px;
+}
+.pk-poster-index {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(28, 26, 51, 0.75);
+}
+.pk-poster-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgb(28, 26, 51);
+  white-space: nowrap;
+}
+.pk-poster-title {
+  margin: 16px 0 0;
+  font-size: clamp(28px, 8vw, 38px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: rgb(28, 26, 51);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.pk-poster-sub {
+  margin: 6px 0 0;
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(28, 26, 51, 0.85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-poster-sub--clamp {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.pk-poster-count {
+  font-variant-numeric: tabular-nums;
+}
+.pk-poster-count svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* playlist options menu over the poster */
+.pk-poster-menu .dropdown-content {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  z-index: 60;
+  width: 13rem;
+  margin-top: 0.5rem;
+  padding: 0.375rem;
+  border-radius: 12px;
+  border: 1px solid var(--pk-hairline);
+  background: #1a1512;
+  box-shadow: var(--pk-shadow-soft);
+}
+
+/* action trigger over the bright poster */
+.pk-poster-card .pk-icon-btn {
+  color: rgb(28, 26, 51);
+  background: rgba(255, 255, 255, 0.55);
+}
+.pk-poster-card .pk-icon-btn:hover {
+  color: rgb(28, 26, 51);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.pk-poster-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 16px;
+}
+.pk-poster-dash {
+  width: 100%;
+  height: 1px;
+  background-image: linear-gradient(to right, rgba(248, 244, 238, 0.22) 50%, transparent 50%);
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+}
+.pk-poster-ticket-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: var(--pk-gradient-cover);
-  color: #1c130a;
-  box-shadow: var(--pk-ring-hi);
+  justify-content: space-between;
+  gap: 12px;
 }
-.pk-kw-icon svg {
-  width: 20px;
-  height: 20px;
+.pk-poster-ticket-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
-.pk-kw-title {
-  font-size: 16.5px;
+.pk-poster-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pk-ink-3);
+}
+.pk-poster-value {
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.3;
   color: var(--pk-ink-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 0.2s var(--pk-ease);
 }
-.group:hover .pk-kw-title {
-  color: var(--pk-accent-ink);
+.pk-poster-value--mono {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.pk-kw-sub {
-  margin-top: 3px;
-  font-size: 13.5px;
-  color: var(--pk-ink-2);
+.pk-poster-barcode {
+  flex: 0 0 auto;
+  width: 60px;
+  height: 30px;
+  display: block;
 }
-.pk-kw-chips {
+.pk-poster-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 5px 5px 5px 14px;
+  border-radius: 999px;
+  background: rgb(59, 79, 245);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s var(--pk-ease);
+}
+.pk-poster-cta:hover {
+  background: rgb(72, 91, 255);
+}
+.pk-poster-cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #fff;
+  color: rgb(59, 79, 245);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.pk-poster-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 10px 16px 12px;
-  border-top: 1px solid var(--pk-hairline);
+  padding-top: 2px;
+}
+.pk-poster-chips .pk-chip {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+.pk-poster-chips .pk-chip svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 720px) {
+  .pk-poster-row {
+    gap: 12px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .pk-poster-row-item {
+    width: min(82vw, 280px);
+  }
 }
 
 /* ================= HOME ================= */

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../component/Header'
-import { getUserSessionInfo, getUserInfoFromServer, updateNicknameToServer, setUserSessionInfo } from '../libs/User'
+import { UserAvatar } from '../component/AvatarArtwork'
+import { getUserSessionInfo, getUserInfoFromServer, updateAvatarToServer, updateNicknameToServer, setUserSessionInfo } from '../libs/User'
 import { compressAvatar, uploadAvatarBlob } from '../libs/Avatar'
 import { APPLE_SUBSCRIPTIONS_URL, formatKeywordUsage, formatTier, getUserMembershipStatus } from '../libs/Membership'
 import type { MembershipStatusResult } from '../types/membership'
@@ -12,6 +13,7 @@ const NICKNAME_PATTERN = /^[^\s%/?#&=+]{1,32}$/u
 export default function ProfilePage() {
     const [loading, setLoading] = useState(true)
     const [email, setEmail] = useState('')
+    const [userId, setUserId] = useState('')
     const [nicknameInput, setNicknameInput] = useState('')
     const [savedNickname, setSavedNickname] = useState('')
     const [saving, setSaving] = useState(false)
@@ -28,6 +30,7 @@ export default function ProfilePage() {
         const load = async () => {
             const session = await getUserSessionInfo()
             setEmail(session.email)
+            setUserId(session.userId)
             setAvatar(session.avatar || '')
             if (session.userId) {
                 const resp = await getUserInfoFromServer(session.userId)
@@ -90,6 +93,24 @@ export default function ProfilePage() {
             setAvatarMessage({ text: 'Avatar updated!', type: 'success' })
         } else {
             setAvatarMessage({ text: resp.msg || 'Failed to update avatar', type: 'error' })
+        }
+        setAvatarBusy(false)
+    }
+
+    const onClearAvatar = async () => {
+        setAvatarBusy(true)
+        setAvatarMessage({ text: '', type: '' })
+        const resp = await updateAvatarToServer('')
+        if (resp.code === 0) {
+            if (avatarPreview) URL.revokeObjectURL(avatarPreview)
+            setAvatarPreview('')
+            setPendingAvatarBlob(null)
+            setAvatar('')
+            const session = await getUserSessionInfo()
+            setUserSessionInfo({ ...session, avatar: '' })
+            setAvatarMessage({ text: 'Avatar removed. Using generated avatar.', type: 'success' })
+        } else {
+            setAvatarMessage({ text: resp.message || 'Failed to remove avatar', type: 'error' })
         }
         setAvatarBusy(false)
     }
@@ -183,15 +204,18 @@ export default function ProfilePage() {
                     </div>
                     <div className="flex items-center gap-4 flex-wrap">
                         <div className="pk-acct-av" style={{ width: 72, height: 72, flex: '0 0 72px', fontSize: 26 }}>
-                            {avatarPreview || avatar ? (
-                                <img src={avatarPreview || avatar} alt="" referrerPolicy="no-referrer" />
-                            ) : (
-                                (savedNickname || email || 'P').trim().charAt(0).toUpperCase()
-                            )}
+                            <UserAvatar
+                                imageUrl={avatarPreview || avatar}
+                                name={savedNickname || nicknameInput || email.split('@')[0] || 'P'}
+                                seedKey={userId || savedNickname || email}
+                                allowGenerated
+                                alt="Profile avatar"
+                            />
                         </div>
                         <div className="flex-1 min-w-[220px]">
                             <div className="text-sm text-[var(--pk-ink-2)]">
                                 JPG / PNG / WebP. The image is center-cropped to a square and compressed before uploading.
+                                {!avatar && !avatarPreview ? ' No avatar set — showing your generated avatar background.' : ''}
                             </div>
                             {avatarMessage.text && (
                                 <div className={`mt-3 p-2.5 rounded-lg text-sm ${avatarMessage.type === 'error' ? 'bg-[#cf7a6a]/10 text-[#e4a294]' : 'bg-[#93b07e]/10 text-[#b8d1a5]'}`}>
@@ -222,6 +246,16 @@ export default function ProfilePage() {
                                         disabled={avatarBusy}
                                     >
                                         {avatarBusy ? <span className="loading loading-spinner loading-xs"></span> : 'Save avatar'}
+                                    </button>
+                                )}
+                                {avatar && !pendingAvatarBlob && (
+                                    <button
+                                        type="button"
+                                        className="pk-pill pk-pill--ghost pk-pill--sm"
+                                        onClick={onClearAvatar}
+                                        disabled={avatarBusy}
+                                    >
+                                        Use generated
                                     </button>
                                 )}
                             </div>

@@ -55,6 +55,7 @@ export default function PlaylistDetailPage() {
                 setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
+                setAvatar('')
             }
             if (plResp.code === 0 && plResp.data) {
                 setPlaylistInfo(plResp.data)
@@ -117,7 +118,7 @@ export default function PlaylistDetailPage() {
                 coverMono={playlistTitle.trim().charAt(0).toUpperCase() || 'P'}
                 title={playlistTitle}
                 subtitle={descriptionText || undefined}
-                bylineAvatar={{ name: nickname, imageUrl: avatar }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: resolvedOwnerId || userId || nickname }}
                 bylineName={<span>By {nickname}</span>}
                 meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
                 actions={

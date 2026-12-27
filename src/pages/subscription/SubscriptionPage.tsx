@@ -38,6 +38,7 @@ export default function SubscriptionPage() {
                 setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
+                setAvatar('')
             }
             if (subResp.code === 0) {
                 setSubscriptionList(subResp.data)
@@ -66,23 +67,29 @@ export default function SubscriptionPage() {
     return (
         <Header title="Subscription">
             <PageHero
+                coverImage={avatar || undefined}
                 coverTag="Subscription"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'S'}
+                coverGeneratedSeed={userId || nickname}
                 title={`${nickname}'s Subscription`}
-                bylineAvatar={{ name: nickname, imageUrl: avatar }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: userId || nickname }}
                 bylineName={nickname}
                 meta={`${totalCount} keyword${totalCount === 1 ? '' : 's'}`}
             />
 
             <section className="pk-tracks">
                 {subscriptionList.length > 0 ? (
-                    subscriptionList.map((item, index) => (
-                        <SubscriptionKeywordCard
-                            key={item.Id || item.Keyword || index}
-                            item={item}
-                            userId={userId!}
-                        />
-                    ))
+                    <div className="pk-poster-row" role="list" aria-label="Keyword subscriptions">
+                        {subscriptionList.map((item, index) => (
+                            <div role="listitem" key={item.Id || item.Keyword || index} className="pk-poster-row-item">
+                                <SubscriptionKeywordCard
+                                    item={item}
+                                    userId={userId!}
+                                    index={(page - 1) * SUBSCRIPTION_LIST_PAGE_SIZE + index + 1}
+                                />
+                            </div>
+                        ))}
+                    </div>
                 ) : (
                     <div className="pk-empty">No keyword subscriptions yet.</div>
                 )}

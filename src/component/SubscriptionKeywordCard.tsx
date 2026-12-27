@@ -6,17 +6,13 @@ import { useUnsubscribeKeyword } from '../hooks/useUnsubscribeKeyword'
 import { API_URL } from '../libs/Constants'
 import { formatDateTime } from '../libs/Common'
 import type { SubscriptionDataDto } from '../types/subscription'
+import { FauxBarcode, PosterArtwork, flagEmoji, stableHash } from './PosterArtwork'
 
 type SubscriptionKeywordCardProps = {
     item: SubscriptionDataDto
     userId: string
+    index: number
 }
-
-const HashIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="w-5 h-5">
-        <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
-    </svg>
-)
 
 const CalendarIcon = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
@@ -196,13 +192,22 @@ const KeywordActionsMenu = ({ userId, keyword }: KeywordActionsMenuProps) => {
     )
 }
 
-export default function SubscriptionKeywordCard({ item, userId }: SubscriptionKeywordCardProps) {
+export default function SubscriptionKeywordCard({ item, userId, index }: SubscriptionKeywordCardProps) {
     const [chipsExpanded, setChipsExpanded] = useState(false)
     const hasKeyword = Boolean(item.Keyword)
     const title = hasKeyword ? item.Keyword : item.RefName
     const href = `/subscription/${userId}/${encodeURIComponent(item.Keyword || '')}`
 
-    const episodeText = item.TotalCount ? `${item.TotalCount} episodes` : 'No episodes yet'
+    const seed = stableHash(`${item.Keyword}|${item.Id}`)
+    const source = (item.Source || '').trim()
+    const country = (item.Country || '').trim()
+    const flag = flagEmoji(country)
+    const subtitle = item.RefName && item.RefName.toLowerCase() !== title.toLowerCase()
+        ? `${item.RefName} • ${source.toUpperCase()}`
+        : source.toUpperCase()
+
+    const episodeCount = item.TotalCount ?? item.Count ?? 0
+    const episodeText = episodeCount > 0 ? `${episodeCount} episode${episodeCount === 1 ? '' : 's'}` : 'No episodes yet'
     const updateText = item.UpdateTime
         ? `Updated ${formatDateTime(String(item.UpdateTime))}`
         : item.CreateTime
@@ -235,56 +240,83 @@ export default function SubscriptionKeywordCard({ item, userId }: SubscriptionKe
     const hiddenChipCount = Math.max(0, chips.length - MAX_VISIBLE_CHIPS)
     const visibleChips = chipsExpanded ? chips : chips.slice(0, MAX_VISIBLE_CHIPS)
 
-    const topContent = (
+    const posterContent = (
         <>
-            <div className="pk-kw-icon">
-                <HashIcon />
+            <div className="pk-poster-top">
+                <span className="pk-poster-index">KW / {String(index).padStart(2, '0')}</span>
+                {country && (
+                    <span className="pk-poster-country">
+                        {flag && <span aria-hidden="true">{flag}</span>}
+                        {country.toUpperCase()}
+                    </span>
+                )}
             </div>
-            <div className="min-w-0 flex-1">
-                <h2 className="pk-kw-title">
-                    {title}
-                </h2>
-                <p className="pk-kw-sub">
-                    {episodeText}
-                </p>
-            </div>
+            <h2 className="pk-poster-title">{title}</h2>
+            {subtitle && <p className="pk-poster-sub">{subtitle}</p>}
         </>
     )
 
-    const topClassName =
-        'pk-kw-top focus-visible:ring-2 focus-visible:ring-[var(--pk-accent)]/40'
+    const posterClassName =
+        'pk-poster-overlay focus-visible:ring-2 focus-visible:ring-[var(--pk-accent)]/40'
 
     return (
-        <div className="group relative pk-kw-card has-[details[open]]:z-30">
-            {hasKeyword ? (
-                <Link to={href} className={topClassName}>
-                    {topContent}
-                </Link>
-            ) : (
-                <div className={topClassName}>{topContent}</div>
-            )}
-
-            {hasKeyword && <KeywordActionsMenu userId={userId} keyword={item.Keyword} />}
-
-            <div className="border-t border-[var(--pk-hairline)]" />
-
-            <div className="pk-kw-chips">
-                {visibleChips.map(chip => (
-                    <Chip key={chip.key} icon={chip.icon} title={chip.title}>
-                        {chip.label}
-                    </Chip>
-                ))}
-                {hiddenChipCount > 0 && (
-                    <button
-                        type="button"
-                        aria-expanded={chipsExpanded}
-                        onClick={() => setChipsExpanded(prev => !prev)}
-                        className="pk-chip transition-colors hover:text-[var(--pk-ink-1)]"
-                    >
-                        {chipsExpanded ? 'Less' : `+${hiddenChipCount}`}
-                    </button>
+        <article className="group relative pk-poster-card has-[details[open]]:z-30">
+            <div className="pk-poster-art">
+                <PosterArtwork seed={seed} className="pk-poster-canvas" />
+                {hasKeyword ? (
+                    <Link to={href} className={posterClassName} aria-label={`${title}, ${episodeText}`}>
+                        {posterContent}
+                    </Link>
+                ) : (
+                    <div className={posterClassName}>{posterContent}</div>
                 )}
             </div>
-        </div>
+            {hasKeyword && <KeywordActionsMenu userId={userId} keyword={item.Keyword} />}
+
+            <div className="pk-poster-ticket">
+                <div className="pk-poster-dash" aria-hidden="true" />
+
+                <div className="pk-poster-ticket-row">
+                    <div className="pk-poster-ticket-cell">
+                        <span className="pk-poster-label">Episodes</span>
+                        <strong className="pk-poster-value pk-poster-value--mono">{episodeText}</strong>
+                    </div>
+                    <FauxBarcode seed={seed} />
+                </div>
+
+                <div className="pk-poster-ticket-row">
+                    <div className="pk-poster-ticket-cell">
+                        <span className="pk-poster-label">Source</span>
+                        <span className="pk-poster-value">{source ? source.toUpperCase() : 'KEYWORD'}</span>
+                    </div>
+                    {hasKeyword && (
+                        <Link to={href} className="pk-poster-cta">
+                            View
+                            <span className="pk-poster-cta-arrow" aria-hidden="true">→</span>
+                        </Link>
+                    )}
+                </div>
+
+                {(visibleChips.length > 0 || hiddenChipCount > 0) && (
+                    <div className="pk-poster-chips">
+                        {visibleChips.map(chip => (
+                            <Chip key={chip.key} icon={chip.icon} title={chip.title}>
+                                {chip.label}
+                            </Chip>
+                        ))}
+                        {hiddenChipCount > 0 && (
+                            <button
+                                type="button"
+                                aria-expanded={chipsExpanded}
+                                onClick={() => setChipsExpanded(prev => !prev)}
+                                className="pk-chip transition-colors hover:text-[var(--pk-ink-1)]"
+                            >
+                                {chipsExpanded ? 'Less' : `+${hiddenChipCount}`}
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
+        </article>
     )
 }

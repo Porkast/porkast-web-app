@@ -52,6 +52,7 @@ export default function ListenLaterPage() {
                 setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
+                setAvatar('')
             }
             if (llResp.code === 0) {
                 setItemList(llResp.data)
@@ -98,17 +99,17 @@ export default function ListenLaterPage() {
 
     if (loading) return <Loading />
 
-    const firstItem = itemList[0]
     const title = `${nickname}'s Listen Later`
 
     return (
         <Header title="Listen Later">
             <PageHero
-                coverImage={firstItem?.image_url}
+                coverImage={avatar || undefined}
                 coverTag="Listen Later"
                 coverMono={nickname.trim().charAt(0).toUpperCase() || 'L'}
+                coverGeneratedSeed={userId || nickname}
                 title={title}
-                bylineAvatar={{ name: nickname, imageUrl: avatar }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: resolvedOwnerId || userId || nickname }}
                 bylineName={nickname}
                 meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
                 actions={

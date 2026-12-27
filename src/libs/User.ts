@@ -75,6 +75,92 @@ export const getUserInfoFromServer = async (userRef: string): Promise<{ code: nu
     }
 }
 
+export const updateAvatarToServer = async (avatar: string): Promise<{ code: number, message: string, data?: { avatar: string } }> => {
+    try {
+        const session = await getUserSessionInfo()
+        const userId = session.userId
+        if (!userId) {
+            return { code: 1, message: 'Unauthorized' }
+        }
+        const trimmed = avatar.trim()
+
+        if (session.token) {
+            const resp = await fetch(`${API_URL}/user/me/avatar`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.token}`
+                },
+                body: JSON.stringify({ avatar: trimmed })
+            })
+            if (resp.ok) {
+                const respJson = await resp.json()
+                if (respJson && typeof respJson.code === 'number') {
+                    return {
+                        code: respJson.code,
+                        message: respJson.msg ?? respJson.message ?? '',
+                        data: respJson.data
+                    }
+                }
+            } else if (resp.status !== 404) {
+                return { code: 1, message: `Failed to update avatar (${resp.status})` }
+            }
+        }
+
+        // Fallback for service deployments that only support /user/sync
+        if (!trimmed) {
+            return { code: 1, message: 'Clearing avatar is not supported by this server' }
+        }
+        const syncResp = await syncToServer({
+            id: userId,
+            email: session.email,
+            nickname: session.username,
+            avatar: trimmed,
+            token: session.token
+        })
+        if (syncResp && syncResp.code === 0) {
+            return { code: 0, message: 'Success', data: { avatar: trimmed } }
+        }
+        return { code: 1, message: syncResp?.msg || 'Failed to update avatar' }
+    } catch (err) {
+        console.log(err)
+        return { code: 1, message: 'Network error' }
+    }
+}
+
+/**
+ * Refresh the cached session (nickname/avatar) from `/auth/session` so avatar
+ * changes made elsewhere (iOS app, Telegram bot, another browser) show up here.
+ */
+export const refreshSessionUserFromServer = async (): Promise<UserInfo | null> => {
+    try {
+        const session = await getUserSessionInfo()
+        if (!session.userId || !session.token) return session.userId ? session : null
+        const resp = await fetch(`${API_URL}/auth/session`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${session.token}`
+            }
+        })
+        if (!resp.ok) return session
+        const respJson = await resp.json()
+        const serverUser = respJson?.data?.user
+        if (respJson?.code !== 0 || !serverUser) return session
+        const merged: UserInfo = {
+            ...session,
+            userId: serverUser.userId || session.userId,
+            email: serverUser.email || session.email,
+            username: serverUser.nickname || session.username,
+            avatar: serverUser.avatar || ''
+        }
+        setUserSessionInfo(merged)
+        return merged
+    } catch (err) {
+        console.log(err)
+        return getUserSessionInfo()
+    }
+}
+
 export const updateNicknameToServer = async (nickname: string): Promise<{ code: number, message: string, data?: { nickname: string | null } }> => {
     try {
         const session = await getUserSessionInfo()
@@ -133,6 +219,7 @@ export const getUserSessionInfo = async (): Promise<UserInfo> => {
 export const USER_SESSION_EVENT = 'porkast:session-updated';
 
 export const setUserSessionInfo = (userInfo: UserInfo): void => {
+    if (typeof window === 'undefined') return
     localStorage.setItem('user_session', JSON.stringify(userInfo))
     if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event(USER_SESSION_EVENT))

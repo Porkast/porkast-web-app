@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { getUserSessionInfo, isUserLoggedIn, userSignout, USER_SESSION_EVENT } from '../libs/User'
+import { getUserSessionInfo, isUserLoggedIn, refreshSessionUserFromServer, userSignout, USER_SESSION_EVENT } from '../libs/User'
 import { syncToServer } from '../libs/User'
 import type { ServerUserInfo } from '../libs/User'
 import { useEffect, useRef, useState } from 'react'
 import { getUserMembershipStatus } from '../libs/Membership'
 import Footer from './Footer'
+import { UserAvatar } from './AvatarArtwork'
 
 type HeaderProps = {
     title?: string
@@ -127,14 +128,15 @@ export default function Header(props: HeaderProps) {
                 const isUserLogin = await isUserLoggedIn()
                 setIsLogin(isUserLogin)
                 if (isUserLogin) {
-                    const info = await getUserSessionInfo()
-                    setUserInfo(info)
+                    const info = await refreshSessionUserFromServer()
+                    const session = info || await getUserSessionInfo()
+                    setUserInfo(session)
                     const serverUserInfo: ServerUserInfo = {
-                        id: info?.userId,
-                        email: info?.email,
-                        nickname: info?.username,
-                        avatar: info?.avatar,
-                        token: info?.token,
+                        id: session?.userId,
+                        email: session?.email,
+                        nickname: session?.username,
+                        avatar: session?.avatar,
+                        token: session?.token,
                     }
                     syncToServer(serverUserInfo)
                 }
@@ -213,14 +215,6 @@ export default function Header(props: HeaderProps) {
     }, [])
 
     useEffect(() => {
-        const getUserInfo = async () => {
-            const info = await getUserSessionInfo()
-            setUserInfo(info)
-        }
-        getUserInfo()
-    }, [])
-
-    useEffect(() => {
         const listener = (e: KeyboardEvent) => keyHandlerRef.current(e)
         window.addEventListener('keydown', listener)
         return () => window.removeEventListener('keydown', listener)
@@ -257,7 +251,7 @@ export default function Header(props: HeaderProps) {
         ? (userInfo?.username || userInfo?.email?.split('@')[0] || 'Listener')
         : 'Guest'
     const displaySub = isLogin ? (userInfo?.email || 'Signed in') : 'Sign in to sync'
-    const accountInitial = (displayName || 'P').trim().charAt(0).toUpperCase()
+    const allowGeneratedAvatar = !location.pathname.startsWith('/share')
     const personal = (path: string) => (isLogin && userId ? `${path}/${userId}` : '/signin')
 
     const isActive = (prefix: string, exact = false) => {
@@ -312,11 +306,13 @@ export default function Header(props: HeaderProps) {
     const renderAccount = () => (
         <Link to={isLogin ? '/profile' : '/signin'} className="pk-acct" onClick={() => setDrawerOpen(false)}>
             <span className="pk-acct-av">
-                {userInfo?.avatar ? (
-                    <img src={userInfo.avatar} alt="" referrerPolicy="no-referrer" />
-                ) : (
-                    accountInitial
-                )}
+                <UserAvatar
+                    imageUrl={userInfo?.avatar}
+                    name={displayName}
+                    seedKey={userInfo?.userId || displayName}
+                    allowGenerated={allowGeneratedAvatar}
+                    alt=""
+                />
             </span>
             <span className="pk-acct-txt">
                 <span className="pk-acct-name">{displayName}</span>

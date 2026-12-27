@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { GeneratedAvatar, UserAvatar } from './AvatarArtwork'
 
 type HeroByline = {
     imageUrl?: string
     name?: string
+    /** Use the procedural avatar background when no image is set (in-app user avatars only). */
+    allowGenerated?: boolean
+    seedKey?: string
 }
 
 export type PageHeroProps = {
@@ -11,6 +15,8 @@ export type PageHeroProps = {
     coverFallbacks?: Array<string | undefined | null>
     coverTag?: string
     coverMono?: string
+    /** When no cover image exists, render the generated avatar artwork seeded by this key. */
+    coverGeneratedSeed?: string
     title: ReactNode
     subtitle?: ReactNode
     bylineAvatar?: HeroByline
@@ -32,6 +38,7 @@ export default function PageHero({
     coverFallbacks,
     coverTag,
     coverMono,
+    coverGeneratedSeed,
     title,
     subtitle,
     bylineAvatar,
@@ -46,21 +53,13 @@ export default function PageHero({
     }, [coverImage, coverFallbacks])
 
     const [coverIndex, setCoverIndex] = useState(0)
-    const [avatarFailed, setAvatarFailed] = useState(false)
     const coverKey = candidates.join('|')
 
     useEffect(() => {
         setCoverIndex(0)
     }, [coverKey])
 
-    useEffect(() => {
-        setAvatarFailed(false)
-    }, [bylineAvatar?.imageUrl])
-
     const activeCover = candidates[coverIndex]
-    const avatarUrl = normalize(bylineAvatar?.imageUrl)
-    const showAvatarImage = Boolean(avatarUrl) && !avatarFailed
-    const avatarInitial = (bylineAvatar?.name || 'P').trim().charAt(0).toUpperCase()
 
     return (
         <section className={`pk-hero ${className || ''}`}>
@@ -72,6 +71,12 @@ export default function PageHero({
                         alt=""
                         referrerPolicy="no-referrer"
                         onError={() => setCoverIndex((index) => index + 1)}
+                    />
+                ) : coverGeneratedSeed ? (
+                    <GeneratedAvatar
+                        name={coverMono || bylineAvatar?.name || 'P'}
+                        seedKey={coverGeneratedSeed}
+                        className="pk-cover-art"
                     />
                 ) : (
                     <span className="pk-cover-mono" aria-hidden="true">{coverMono || 'P'}</span>
@@ -86,16 +91,13 @@ export default function PageHero({
                 <div className="pk-hero-meta">
                     <span className="pk-byline">
                         <span className="pk-byline-av" aria-hidden="true">
-                            {showAvatarImage ? (
-                                <img
-                                    src={avatarUrl}
-                                    alt=""
-                                    referrerPolicy="no-referrer"
-                                    onError={() => setAvatarFailed(true)}
-                                />
-                            ) : (
-                                avatarInitial
-                            )}
+                            <UserAvatar
+                                imageUrl={bylineAvatar?.imageUrl}
+                                name={bylineAvatar?.name}
+                                seedKey={bylineAvatar?.seedKey || bylineAvatar?.name}
+                                allowGenerated={bylineAvatar?.allowGenerated === true}
+                                alt=""
+                            />
                         </span>
                         <span className="pk-byline-name">{bylineName}</span>
                         {meta ? (

@@ -54,6 +54,7 @@ export default function SubscriptionKeywordPage() {
                 setAvatar(userResp.data.avatar || '')
             } else {
                 setNickname(userId || 'Listener')
+                setAvatar('')
             }
             if (subResp.code === 0) {
                 setItemList(subResp.data)
@@ -111,7 +112,7 @@ export default function SubscriptionKeywordPage() {
                 coverMono="#"
                 title={`#${decodedKeyword}`}
                 subtitle={`Search keyword subscription · ${nickname}@Porkast`}
-                bylineAvatar={{ name: nickname, imageUrl: avatar }}
+                bylineAvatar={{ name: nickname, imageUrl: avatar, allowGenerated: true, seedKey: resolvedOwnerId || userId || nickname }}
                 bylineName={nickname}
                 meta={`${totalCount} episode${totalCount === 1 ? '' : 's'}`}
                 actions={
